@@ -13,12 +13,26 @@
     },
     "api/push.ts": {
       "maxDuration": 30
+    },
+    "api/portal-login.ts": {
+      "maxDuration": 30
+    },
+    "api/portal-admin.ts": {
+      "maxDuration": 30
     }
   },
   "rewrites": [
     {
       "source": "/api/veresiye/health",
       "destination": "/api/portal-health"
+    },
+    {
+      "source": "/api/veresiye/veresiye-portal-login",
+      "destination": "/api/portal-login"
+    },
+    {
+      "source": "/api/veresiye/veresiye-portal-admin",
+      "destination": "/api/portal-admin"
     },
     {
       "source": "/api/veresiye/push-status",
