@@ -39,9 +39,9 @@ assert.ok(fs.existsSync(path.join(__dirname, '..', 'supabase/functions/veresiye-
 
 
 const styles = read('src/index.css');
-const headerStackingRule = styles.match(/\\.customer-header\\s*\\{\\s*position:\\s*relative;\\s*z-index:\\s*(\\d+)/);
-const mainStackingRule = styles.match(/\\.customer-main\\s*\\{\\s*position:\\s*relative;\\s*z-index:\\s*(\\d+)/);
-const popoverStackingRule = styles.match(/\\.push-menu-popover\\s*\\{[^}]*z-index:\\s*(\\d+)/);
+const headerStackingRule = styles.match(/\.customer-header\s*\{\s*position:\s*relative;\s*z-index:\s*(\d+)/);
+const mainStackingRule = styles.match(/\.customer-main\s*\{\s*position:\s*relative;\s*z-index:\s*(\d+)/);
+const popoverStackingRule = styles.match(/\.push-menu-popover\s*\{[^}]*z-index:\s*(\d+)/);
 assert.ok(headerStackingRule && mainStackingRule && popoverStackingRule, 'notification header, main and popover stacking rules must exist');
 assert.ok(Number(headerStackingRule[1]) > Number(mainStackingRule[1]), 'notification header must stack above the customer profile/main content');
 assert.ok(Number(popoverStackingRule[1]) > 0, 'notification popover must have its own positive stacking order');
