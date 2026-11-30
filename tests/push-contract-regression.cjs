@@ -37,4 +37,13 @@ assert.ok(serviceWorker.includes("self.addEventListener('notificationclick'"));
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'supabase/functions/veresiye-push-list/index.ts')));
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'supabase/functions/veresiye-push-subscribe/index.ts')));
 
+
+const styles = read('src/index.css');
+const headerStackingRule = styles.match(/\\.customer-header\\s*\\{\\s*position:\\s*relative;\\s*z-index:\\s*(\\d+)/);
+const mainStackingRule = styles.match(/\\.customer-main\\s*\\{\\s*position:\\s*relative;\\s*z-index:\\s*(\\d+)/);
+const popoverStackingRule = styles.match(/\\.push-menu-popover\\s*\\{[^}]*z-index:\\s*(\\d+)/);
+assert.ok(headerStackingRule && mainStackingRule && popoverStackingRule, 'notification header, main and popover stacking rules must exist');
+assert.ok(Number(headerStackingRule[1]) > Number(mainStackingRule[1]), 'notification header must stack above the customer profile/main content');
+assert.ok(Number(popoverStackingRule[1]) > 0, 'notification popover must have its own positive stacking order');
+
 console.log('PASS: notification UI, Service Worker, Vercel routes and Supabase Push Edge Function sources are connected.');
