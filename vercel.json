@@ -17,6 +17,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/veresiye/health",
+      "destination": "/api/portal-health"
+    },
+    {
       "source": "/api/veresiye/push-status",
       "destination": "/api/push?fn=status"
     },

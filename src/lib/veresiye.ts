@@ -44,9 +44,13 @@ export async function checkPortalHealth(): Promise<PortalHealth> {
     throw new Error('Veresiye bağlantısına ulaşılamadı. Yayın adresini ve internet bağlantınızı kontrol edin.');
   }
 
+  const contentType = response.headers.get('content-type') || '';
   const data = await response.json().catch(() => null) as {
     success?: boolean; platform?: string; proxy?: string; supabase_edge_function?: string; message?: string;
   } | null;
+  if (!contentType.toLowerCase().includes('application/json')) {
+    throw new Error(`Sunucu sağlık kontrolü JSON yerine farklı bir yanıt döndürdü (HTTP ${response.status}). Vercel API yönlendirmesini kontrol edin.`);
+  }
   if (!response.ok || !data?.success) {
     const detail = data?.message || `Sunucu bağlantı kontrolü başarısız (HTTP ${response.status}).`;
     throw new Error(detail);

@@ -15,6 +15,38 @@ loaded._compile(compiled, sourcePath);
 const handler = loaded.exports.default;
 assert.equal(typeof handler, 'function', 'Vercel API route must export a default handler');
 
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+const healthRewriteIndex = vercelConfig.rewrites.findIndex((item) => item.source === '/api/veresiye/health');
+const spaFallbackIndex = vercelConfig.rewrites.findIndex((item) => item.source === '/(.*)' && item.destination === '/index.html');
+assert.ok(healthRewriteIndex >= 0 && healthRewriteIndex < spaFallbackIndex, 'health rewrite must run before the SPA index.html fallback');
+
+const healthPath = path.join(root, 'api/portal-health.ts');
+const healthSource = fs.readFileSync(healthPath, 'utf8');
+const healthCompiled = ts.transpile(healthSource, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
+const healthModule = new Module(healthPath, module);
+healthModule.filename = healthPath;
+healthModule.paths = Module._nodeModulePaths(path.dirname(healthPath));
+healthModule._compile(healthCompiled, healthPath);
+const healthHandler = healthModule.exports.default;
+
+function makeHealthResponse() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: undefined,
+    status(code) { this.statusCode = code; return this; },
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; return this; },
+    json(body) { this.body = body; return this; },
+    end() { this.body = ''; return this; },
+  };
+}
+
+async function callHealth(method = 'GET') {
+  const res = makeHealthResponse();
+  await healthHandler({ method }, res);
+  return res;
+}
+
 function makeResponse() {
   return {
     statusCode: 200,
@@ -127,7 +159,31 @@ async function call(options) {
     assert.equal(response.statusCode, 502, 'upstream outage must be translated to 502');
     assert.match(response.body.message, /ulaşılamıyor/);
 
-    console.log('PASS: Vercel API contract — OPTIONS, method/path allow-list, JSON validation, body limits, pinned publishable key, Vercel client-IP forwarding, upstream passthrough, no-store headers, and upstream failure handling. Supabase upstream is mocked.');
+    global.fetch = async (input, init) => {
+      assert.equal(String(input), 'https://ukfeuojhigxxxlnhsmls.supabase.co/functions/v1/veresiye-portal-login');
+      assert.equal(init.method, 'POST');
+      assert.equal(init.body, '{}');
+      return new Response(JSON.stringify({ success: false, message: 'Giriş kodu geçersiz veya erişim şu anda kapalı.' }), {
+        status: 401,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+    let healthResponse = await callHealth('GET');
+    assert.equal(healthResponse.statusCode, 200);
+    assert.equal(healthResponse.headers['content-type'], 'application/json; charset=utf-8');
+    assert.equal(healthResponse.body.success, true);
+    assert.equal(healthResponse.body.platform, 'vercel');
+
+    healthResponse = await callHealth('POST');
+    assert.equal(healthResponse.statusCode, 405);
+    assert.equal(healthResponse.body.success, false);
+
+    global.fetch = async () => new Response('upstream unavailable', { status: 503 });
+    healthResponse = await callHealth('GET');
+    assert.equal(healthResponse.statusCode, 502);
+    assert.equal(healthResponse.body.upstream_status, 503);
+
+    console.log('PASS: Vercel health route and API contract — OPTIONS, method/path allow-list, JSON validation, body limits, pinned publishable key, Vercel client-IP forwarding, upstream passthrough, no-store headers, and upstream failure handling. Supabase upstream is mocked.');
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
