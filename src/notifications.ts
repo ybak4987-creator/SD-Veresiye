@@ -137,7 +137,8 @@ export async function unsubscribeFromPush(sessionToken: string): Promise<string>
 }
 
 export async function collectDiagnostics(sessionToken: string): Promise<PushDiagnostic[]> {
-  const secure = window.isSecureContext && window.location.protocol === 'https:';
+  // Browsers treat localhost as a secure context, which allows local Push tests.
+  const secure = window.isSecureContext;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let registration: ServiceWorkerRegistration | undefined;
   let hasSubscription = false;

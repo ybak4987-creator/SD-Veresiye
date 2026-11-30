@@ -9,8 +9,10 @@ Ferhat Büfe müşterileri için **sadece okuma** veresiye portalı. Müşteri 6
 ## Hızlı başlangıç
 
 ```bash
-npm install
-cp .env.example .env       # VITE_DEMO_MODE=false bırak
+npm ci
+# Windows PowerShell: Copy-Item .env.example .env.local
+# Windows CMD:       copy .env.example .env.local
+# .env.local içine VAPID ve webhook değerlerini girin; boş bırakılırsa Push kapalı kalır.
 npm run dev                # http://localhost:5173
 npm run build              # dist/ üretir
 npm run check              # tip kontrolü + build
@@ -26,8 +28,12 @@ Node 22.x gerekir.
 |---|---|
 | `src/App.tsx` | Giriş ekranı + müşteri hesap ekranı (Açık Hesap / Geçmiş ayrımı) |
 | `src/index.css` | Arayüz stilleri |
-| `src/services/veresiyeApi.ts` | Veri katmanı — 3 fonksiyon, hata sınıfı, zaman aşımı, demo modu |
-| `api/veresiye.ts` | Vercel sunucu fonksiyonu — Supabase'e giden tek yol |
+| `src/notifications.ts` | Müşteri cihazında Push aboneliği, test ve tanılama |
+| `src/services/veresiyeApi.ts` | Veri katmanı — hata sınıfı, zaman aşımı, demo modu |
+| `api/veresiye.ts` | Vercel sunucu fonksiyonu — portal oturumları |
+| `api/push.ts` | Web Push API — abonelik, test, kapatma ve webhook |
+| `vite.config.ts` | Yerel geliştirme API'si; Push rotalarını da çalıştırır |
+| `supabase/functions/veresiye-push-list/index.ts` | Push olay doğrulaması ve borç/kalan borç metinleri |
 | `vercel.json` | Rotalar + güvenlik başlıkları (CSP) |
 | `public/` | İkonlar, manifest, service worker, robots |
 
@@ -166,8 +172,9 @@ VITE_DEMO_MODE=true
 1. GitHub'a yükle (`main` dalı)
 2. Vercel → Add New → Project → depoyu seç
 3. Framework: **Vite** · Build: `npm run build` · Output: `dist`
-4. (İsteğe bağlı) Settings → Environment Variables → `SUPABASE_PUBLISHABLE_KEY`
-5. Deploy sonrası kontrol: `https://<adres>/api/veresiye/health` → `200`
+4. Environment Variables bölümüne `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_WEBHOOK_SECRET` değerlerini ekleyin. `PUSH_WEBHOOK_SECRET`, Supabase Vault'taki `get_push_webhook_secret` sonucuyla aynı olmalıdır. `SUPABASE_PUBLISHABLE_KEY` isteğe bağlıdır.
+5. Yerel test için aynı sunucu tarafı değerleri `.env.local` dosyasına girin. Bu dosya Git'e eklenmez.
+6. Deploy sonrası kontrol: `https://<adres>/api/veresiye/health` → `200`
 
 ---
 
