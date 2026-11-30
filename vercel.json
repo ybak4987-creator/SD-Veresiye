@@ -29,6 +29,10 @@
       "destination": "/api/push?fn=subscribe"
     },
     {
+      "source": "/api/veresiye/push-unsubscribe",
+      "destination": "/api/push?fn=unsubscribe"
+    },
+    {
       "source": "/api/veresiye/push-test",
       "destination": "/api/push?fn=test"
     },

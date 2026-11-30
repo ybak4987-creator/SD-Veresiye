@@ -9,19 +9,29 @@ const app = read('src/App.tsx');
 const serviceWorker = read('public/sw.js');
 const vercel = JSON.parse(read('vercel.json'));
 
-for (const route of ['push-status', 'push-config', 'push-subscribe', 'push-test', 'push-webhook']) {
+for (const route of ['push-status', 'push-config', 'push-subscribe', 'push-unsubscribe', 'push-test', 'push-webhook']) {
   assert.ok(vercel.rewrites.some((item) => item.source === `/api/veresiye/${route}`), `missing Vercel rewrite: ${route}`);
 }
 for (const handler of ['handleStatus', 'handleTest', 'handleWebhook']) {
   assert.ok(api.includes(handler), `missing server handler: ${handler}`);
 }
 assert.ok(notifications.includes('subscribeToPush') && notifications.includes('sendTestPush'));
+assert.ok(notifications.includes('unsubscribeFromPush'));
+assert.ok(api.includes('handleUnsubscribe') && api.includes("'unsubscribe'"));
+assert.ok(api.includes('Bildirimler aktif edildi. SD Veresiye artık yeni alışveriş ve ödeme hareketlerini size bildirecek.'));
 assert.ok(app.includes("import { collectDiagnostics, sendTestPush, subscribeToPush, type PushDiagnostic } from '@/notifications';"), 'customer app must import the notification helpers it renders');
 const appShellMatch = serviceWorker.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(appShellMatch, 'service worker app shell must be declared');
 const appShellUrls = [...appShellMatch[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
 assert.equal(new Set(appShellUrls).size, appShellUrls.length, 'service worker precache must not contain duplicate URLs');
 assert.ok(app.includes('function PushNotificationPanel') && app.includes('<PushNotificationPanel sessionToken={sessionToken} />'));
+assert.ok(app.includes('<BellOff size={19} />') && app.includes('handleUnsubscribe'));
+const headerActionsAt = app.indexOf('<div className="customer-header-actions">');
+const storeAt = app.indexOf('<div className="store-identity">', headerActionsAt);
+const bellAt = app.indexOf('<PushNotificationPanel sessionToken={sessionToken} />', headerActionsAt);
+const logoutAt = app.indexOf('<button className="header-logout"', headerActionsAt);
+assert.ok(headerActionsAt >= 0 && storeAt < bellAt && bellAt < logoutAt, 'notification bell must sit in the top header immediately after Ferhat Büfe');
+assert.ok(app.indexOf('<PushNotificationPanel sessionToken={sessionToken} />', app.indexOf('<main className="customer-main">')) < 0, 'notification panel must not sit under customer profile');
 assert.ok(serviceWorker.includes("self.addEventListener('push'"));
 assert.ok(serviceWorker.includes("self.addEventListener('notificationclick'"));
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'supabase/functions/veresiye-push-list/index.ts')));

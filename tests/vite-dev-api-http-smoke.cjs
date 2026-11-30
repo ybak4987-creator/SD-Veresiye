@@ -34,8 +34,12 @@ function makeResponse() {
     statusCode: 200,
     headers: {},
     body: '',
-    writeHead(status, headers) { this.statusCode = status; this.headers = headers; },
-    end(body = '') { this.body = String(body); },
+    headersSent: false,
+    writeHead(status, headers) { this.statusCode = status; this.headers = headers; this.headersSent = true; },
+    status(status) { this.statusCode = status; return this; },
+    setHeader(name, value) { this.headers[name] = value; return this; },
+    json(body) { this.headersSent = true; this.body = JSON.stringify(body); return this; },
+    end(body = '') { this.headersSent = true; this.body = String(body); },
   };
 }
 async function invoke(middleware, { method, url, body = '', headers = {} }) {
@@ -53,7 +57,21 @@ async function invoke(middleware, { method, url, body = '', headers = {} }) {
   const plugin = viteConfig.plugins.find((item) => item.name === 'silopidijital-veresiye-dev-api');
   assert.ok(plugin, 'Vite dev API plugin must be registered');
   let middleware;
-  plugin.configureServer({ middlewares: { use(handler) { middleware = handler; } } });
+  const pushCalls = [];
+  plugin.configureServer({
+    middlewares: { use(handler) { middleware = handler; } },
+    async ssrLoadModule(modulePath) {
+      assert.equal(modulePath, '/api/push.ts');
+      return { default: async (request, response) => {
+        pushCalls.push(request);
+        if (request.query.fn === 'config') {
+          response.status(200).setHeader('Content-Type', 'application/json').json({ success: true, vapidReady: false, webhookReady: false });
+          return;
+        }
+        response.status(200).setHeader('Content-Type', 'application/json').json({ success: true, message: 'Push handler reached', fn: request.query.fn, session_token: request.body.session_token || '' });
+      } };
+    },
+  });
   assert.equal(typeof middleware, 'function');
 
   const originalFetch = global.fetch;
@@ -91,13 +109,28 @@ async function invoke(middleware, { method, url, body = '', headers = {} }) {
     assert.equal(upstreamInit.headers['X-Veresiye-Client-IP'], '127.0.0.1');
     assert.equal(upstreamInit.headers.Authorization, undefined, 'dev proxy must never add a service-role Authorization header');
 
+    response = await invoke(middleware, { method: 'GET', url: '/api/veresiye/push-config' });
+    assert.equal(response.statusCode, 200, 'local Push config must reach the shared Vercel API handler instead of Vite 404');
+    assert.equal(JSON.parse(response.body).success, true);
+    assert.equal(pushCalls.at(-1).query.fn, 'config');
+
+    response = await invoke(middleware, {
+      method: 'POST',
+      url: '/api/veresiye/push-unsubscribe',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ session_token: 'test-session', endpoint: 'https://fcm.googleapis.com/fcm/send/test' }),
+    });
+    assert.equal(response.statusCode, 200, 'local unsubscribe must reach the shared Vercel API handler');
+    assert.equal(JSON.parse(response.body).fn, 'unsubscribe');
+    assert.equal(pushCalls.at(-1).body.session_token, 'test-session');
+
     response = await invoke(middleware, { method: 'POST', url: '/api/veresiye/not-allowed', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(response.statusCode, 404, 'unknown routes must be rejected');
 
     response = await invoke(middleware, { method: 'POST', url: '/api/veresiye/veresiye-portal-login', headers: { 'content-type': 'text/plain' }, body: '{}' });
     assert.equal(response.statusCode, 415, 'non-JSON requests must be rejected');
 
-    console.log('PASS: Vite dev HTTP middleware — GET health, POST customer login passthrough, publishable key, client IP, allow-list, and content-type checks. Supabase upstream is mocked.');
+    console.log('PASS: Vite dev HTTP middleware — GET health, POST customer login passthrough, local Push config/unsubscribe routing, publishable key, client IP, allow-list, and content-type checks. Supabase upstream is mocked.');
   } finally {
     global.fetch = originalFetch;
   }

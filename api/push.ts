@@ -131,6 +131,19 @@ async function handleStatus(sessionToken: string, endpoint: string, res: Respons
   sendJson(res, 200, { success: true, subscribed, device_count: subscriptions.length });
 }
 
+async function handleUnsubscribe(sessionToken: string, endpoint: string, res: Response): Promise<void> {
+  if (!sessionToken || sessionToken.length > 4096 || !endpoint.startsWith('https://') || endpoint.length > 2048) {
+    sendJson(res, 400, { success: false, message: 'Müşteri oturumu veya cihaz adresi geçersiz.' });
+    return;
+  }
+  const result = await edgeCall(EDGE_LIST, { action: 'remove', session_token: sessionToken, endpoint });
+  if (!result.ok || result.data.success !== true) {
+    sendJson(res, result.status || 502, { success: false, message: result.data.message || 'Bildirim aboneliği kaldırılamadı.' });
+    return;
+  }
+  sendJson(res, 200, { success: true, message: 'Bildirim aboneliği bu cihaz için kapatıldı.' });
+}
+
 async function handleTest(sessionToken: string, res: Response): Promise<void> {
   if (!sessionToken || sessionToken.length > 4096) {
     sendJson(res, 401, { success: false, message: 'Müşteri oturumu geçersiz.' }); return;
@@ -148,7 +161,7 @@ async function handleTest(sessionToken: string, res: Response): Promise<void> {
   }
   const payload = notificationPayload(
     'SD Veresiye',
-    'Bildirim bağlantısı çalışıyor. Hesabınızda yeni bir hareket olduğunda haber vereceğiz.',
+    'Bildirimler aktif edildi. SD Veresiye artık yeni alışveriş ve ödeme hareketlerini size bildirecek.',
     `sd-veresiye-test-${Date.now()}`,
   );
   const results = await Promise.all(subscriptions.map(async (subscription) => {
@@ -248,7 +261,7 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
-  if (!['subscribe', 'status', 'test', 'webhook'].includes(fn)) { sendJson(res, 404, { success: false, message: 'Bilinmeyen Push API adresi.' }); return; }
+  if (!['subscribe', 'status', 'unsubscribe', 'test', 'webhook'].includes(fn)) { sendJson(res, 404, { success: false, message: 'Bilinmeyen Push API adresi.' }); return; }
   if (method !== 'POST') { res.setHeader('Allow', 'POST, OPTIONS'); sendJson(res, 405, { success: false, message: 'Method not allowed.' }); return; }
 
   const body = parseBody(req.body);
@@ -268,6 +281,7 @@ export default async function handler(req: Request, res: Response): Promise<void
       await handleStatus(String(body.session_token || ''), String(body.endpoint || ''), res);
       return;
     }
+    if (fn === 'unsubscribe') { await handleUnsubscribe(String(body.session_token || ''), String(body.endpoint || ''), res); return; }
     if (fn === 'test') { await handleTest(String(body.session_token || ''), res); return; }
     await handleWebhook(req, res, body);
   } catch (error) {

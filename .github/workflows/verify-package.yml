@@ -1,0 +1,39 @@
+name: Verify and package SD Veresiye 0.3.2
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run project checks
+        run: npm run check
+      - name: Package source release
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p release
+          zip -qr release/SD-Veresiye-0.3.2.zip . \
+            -x ".git/*" "node_modules/*" "dist/*" "release/*"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: SD-Veresiye-0.3.2
+          path: release/SD-Veresiye-0.3.2.zip
+          if-no-files-found: error
+          retention-days: 14
