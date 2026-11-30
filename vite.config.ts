@@ -81,7 +81,7 @@ function devPortalApiPlugin(publishableKey: string) {
           }
           let parsedBody: Record<string, unknown> = {};
           if (expectedMethod === 'POST') {
-            if (!/^application\\/json(?:\\s*;|\\s*$)/i.test(String(req.headers['content-type'] || ''))) {
+            if (!/^application\/json(?:\s*;|\s*$)/i.test(String(req.headers['content-type'] || ''))) {
               sendJson(415, { success: false, message: 'İstek JSON biçiminde olmalıdır.' });
               return;
             }
@@ -206,7 +206,7 @@ function devPortalApiPlugin(publishableKey: string) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  for (const key of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'PUSH_WEBHOOK_SECRET', 'SUPABASE_PUBLISHABLE_KEY']) {
+  for (const key of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'PUSH_WEBHOOK_SECRET']) {
     if (env[key] && !process.env[key]) process.env[key] = env[key];
   }
 

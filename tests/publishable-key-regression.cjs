@@ -8,7 +8,10 @@ const vercel = fs.readFileSync(path.join(root, 'api/veresiye/[function].ts'), 'u
 const cloudflare = fs.readFileSync(path.join(root, 'functions/api/veresiye/[name].js'), 'utf8');
 assert.match(vite, new RegExp(expected.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')));
 assert.match(vercel, new RegExp(expected.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')));
-assert.doesNotMatch(vite, /loadEnv\(|SUPABASE_PUBLISHABLE_KEY\s*\|\|/);
+assert.match(vite, /const publishableKey = DEFAULT_PUBLISHABLE_KEY;/);
+assert.match(vite, /loadEnv/);
+assert.match(vite, /VAPID_PUBLIC_KEY.*PUSH_WEBHOOK_SECRET/);
+assert.doesNotMatch(vite, /SUPABASE_PUBLISHABLE_KEY/);
 assert.doesNotMatch(vercel, /process\.env\.SUPABASE_PUBLISHABLE_KEY/);
 assert.doesNotMatch(vite + vercel + cloudflare, /sb_publishable_b-CFhb/);
 console.log('PASS: exact current Supabase publishable key is used in Vite, Vercel and Cloudflare server-side proxies; stale env overrides/casing cannot replace it.');
