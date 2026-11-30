@@ -26,7 +26,7 @@ for (const [file, functionName] of [
   ['api/portal-admin.ts', 'veresiye-portal-admin'],
 ]) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
-  assert.match(source, /import proxyHandler from '\.\/veresiye\/\[function\]'/, file + ' must reuse the hardened proxy');
+  assert.match(source, /import proxyHandler from '\.\/veresiye\/\[function\]\.js'/, file + ' must reuse the hardened proxy');
   assert.ok(source.includes("function: '" + functionName + "'"), file + ' must pin the correct upstream function');
   assert.match(source, /await proxyHandler\(req, res\)/, file + ' must execute the proxy handler');
   assert.ok(config.functions[file], file + ' must have a configured Vercel function duration');
