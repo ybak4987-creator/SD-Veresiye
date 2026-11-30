@@ -147,8 +147,8 @@ async function handleTest(sessionToken: string, res: Response): Promise<void> {
     sendJson(res, 409, { success: false, message: 'Bu hesap için kayıtlı bildirim cihazı bulunamadı.' }); return;
   }
   const payload = notificationPayload(
-    'SD Veresiye',
-    'Bildirim bağlantısı çalışıyor. Hesabınızda yeni bir hareket olduğunda haber vereceğiz.',
+    'Bildirimler etkinleştirildi',
+    'Bildirimler etkinleştirildi. Yeni alışveriş ve ödeme hareketlerini bu cihazda göreceksiniz.',
     `sd-veresiye-test-${Date.now()}`,
   );
   const results = await Promise.all(subscriptions.map(async (subscription) => {
@@ -164,6 +164,22 @@ async function handleTest(sessionToken: string, res: Response): Promise<void> {
     success: sent > 0, sent_count: sent, total_count: subscriptions.length,
     message: sent > 0 ? 'Test bildirimi Push sağlayıcısına gönderildi.' : 'Test bildirimi gönderilemedi. Cihaz aboneliğini yeniden oluşturun.',
   });
+}
+
+async function handleUnsubscribe(sessionToken: string, endpoint: string, res: Response): Promise<void> {
+  if (!sessionToken || sessionToken.length > 4096 || !endpoint.startsWith('https://')) {
+    sendJson(res, 400, { success: false, message: 'Müşteri oturumu veya cihaz bilgisi geçersiz.' });
+    return;
+  }
+  const result = await edgeCall(EDGE_LIST, { action: 'remove', session_token: sessionToken, endpoint });
+  if (!result.ok || result.data.success !== true) {
+    sendJson(res, result.status || 502, {
+      success: false,
+      message: result.data.message || 'Cihaz bildirim aboneliği kaldırılamadı.',
+    });
+    return;
+  }
+  sendJson(res, 200, { success: true, message: 'Bildirim aboneliği kaldırıldı.' });
 }
 
 async function handleWebhook(req: Request, res: Response, body: JsonRecord): Promise<void> {
@@ -248,7 +264,7 @@ export default async function handler(req: Request, res: Response): Promise<void
     return;
   }
 
-  if (!['subscribe', 'status', 'test', 'webhook'].includes(fn)) { sendJson(res, 404, { success: false, message: 'Bilinmeyen Push API adresi.' }); return; }
+  if (!['subscribe', 'status', 'test', 'unsubscribe', 'webhook'].includes(fn)) { sendJson(res, 404, { success: false, message: 'Bilinmeyen Push API adresi.' }); return; }
   if (method !== 'POST') { res.setHeader('Allow', 'POST, OPTIONS'); sendJson(res, 405, { success: false, message: 'Method not allowed.' }); return; }
 
   const body = parseBody(req.body);
@@ -269,6 +285,7 @@ export default async function handler(req: Request, res: Response): Promise<void
       return;
     }
     if (fn === 'test') { await handleTest(String(body.session_token || ''), res); return; }
+    if (fn === 'unsubscribe') { await handleUnsubscribe(String(body.session_token || ''), String(body.endpoint || ''), res); return; }
     await handleWebhook(req, res, body);
   } catch (error) {
     console.error('[sd-veresiye-push-api]', error);

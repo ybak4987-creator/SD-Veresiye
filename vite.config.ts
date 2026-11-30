@@ -1,5 +1,6 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import pushApiHandler from './api/push';
 import { fileURLToPath, URL } from 'node:url';
 
 const PROJECT_URL = 'https://ukfeuojhigxxxlnhsmls.supabase.co';
@@ -17,6 +18,14 @@ function devPortalApiPlugin(publishableKey: string) {
 
         const route = requestUrl.pathname.slice('/api/veresiye/'.length);
         const method = String(req.method || 'GET').toUpperCase();
+        const pushFunctions: Record<string, string> = {
+          'push-config': 'config',
+          'push-status': 'status',
+          'push-subscribe': 'subscribe',
+          'push-test': 'test',
+          'push-unsubscribe': 'unsubscribe',
+          'push-webhook': 'webhook',
+        };
         const sendJson = (status: number, payload: Record<string, unknown>) => {
           res.writeHead(status, {
             'Content-Type': 'application/json; charset=utf-8',
@@ -25,6 +34,47 @@ function devPortalApiPlugin(publishableKey: string) {
           });
           res.end(JSON.stringify(payload));
         };
+
+        const pushFunction = pushFunctions[route];
+        if (pushFunction) {
+          let parsedBody: unknown = undefined;
+          if (method === 'POST') {
+            let rawBody = '';
+            try {
+              await new Promise<void>((resolve, reject) => {
+                req.on('data', (chunk: Buffer) => {
+                  rawBody += chunk.toString('utf8');
+                  if (Buffer.byteLength(rawBody, 'utf8') > 32 * 1024) reject(new Error('BODY_TOO_LARGE'));
+                });
+                req.on('end', resolve);
+                req.on('error', reject);
+              });
+              parsedBody = JSON.parse(rawBody || '{}');
+            } catch (error) {
+              if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {
+                sendJson(413, { success: false, message: 'İstek gövdesi çok büyük.' });
+                return;
+              }
+              sendJson(400, { success: false, message: 'Geçersiz JSON isteği.' });
+              return;
+            }
+          }
+
+          const pushResponse = {
+            status(statusCode: number) { res.statusCode = statusCode; return pushResponse; },
+            setHeader(name: string, value: string) { res.setHeader(name, value); return pushResponse; },
+            json(payload: unknown) { res.end(JSON.stringify(payload)); return pushResponse; },
+            send(payload: string) { res.end(payload); return pushResponse; },
+            end() { res.end(); return pushResponse; },
+          };
+          await pushApiHandler({
+            method,
+            headers: req.headers,
+            query: { fn: pushFunction },
+            body: parsedBody,
+          }, pushResponse);
+          return;
+        }
 
         if (method === 'OPTIONS') {
           res.writeHead(204, { Allow: route === 'health' ? 'GET, OPTIONS' : 'POST, OPTIONS', 'Cache-Control': 'no-store' });
@@ -125,7 +175,12 @@ function devPortalApiPlugin(publishableKey: string) {
   };
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const environment = loadEnv(mode, process.cwd(), '');
+  // Keep VAPID and webhook secrets in the Node dev server; do not expose them to client code.
+  for (const key of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'PUSH_WEBHOOK_SECRET', 'SUPABASE_PUBLISHABLE_KEY']) {
+    if (environment[key] && !process.env[key]) process.env[key] = environment[key];
+  }
   // Keep this server-side value pinned to the current Yunus ProPOS project key.
   // A stale .env override previously replaced it with an invalid checksum.
   const publishableKey = DEFAULT_PUBLISHABLE_KEY;

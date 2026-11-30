@@ -2,14 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   ArrowUpRight,
-  Bell,
+  BellOff,
   BellRing,
-  CheckCircle2,
-  AlertCircle,
   CalendarDays,
   ChevronRight,
-  ChevronDown,
-  ChevronUp,
   Clock3,
   KeyRound,
   LockKeyhole,
@@ -28,7 +24,7 @@ import {
   type Customer,
   type Purchase,
 } from '@/services/veresiyeApi';
-import { collectDiagnostics, sendTestPush, subscribeToPush, type PushDiagnostic } from '@/notifications';
+import { collectDiagnostics, sendTestPush, subscribeToPush, unsubscribeFromPush, type PushDiagnostic } from '@/notifications';
 
 type View = 'customer-login' | 'customer';
 type PortalHealthState = { status: 'idle' | 'checking' | 'ok' | 'error'; message: string };
@@ -221,7 +217,9 @@ function CustomerDashboard({ customer, purchases, sessionToken, onLogout }: { cu
     <header className="customer-header">
       <div className="store-identity"><Store size={19} /><span>Ferhat Büfe</span></div>
       <img src="/silopi-dijital-logo.png" alt="Silopi Dijital" className="header-logo" width={168} height={48} decoding="async" />
-      <button className="header-logout" onClick={onLogout}><LogOut size={16} /> Çıkış</button>
+      <div className="header-actions">
+          <button className="header-logout" onClick={onLogout}><LogOut size={16} /> Çıkış</button>
+      </div>
     </header>
     <main className="customer-main">
       <section className="customer-profile">
@@ -253,7 +251,7 @@ function CustomerDashboard({ customer, purchases, sessionToken, onLogout }: { cu
 
 
 function PushNotificationPanel({ sessionToken }: { sessionToken: string }) {
-  const [busy, setBusy] = useState<'subscribe' | 'test' | null>(null);
+  const [busy, setBusy] = useState<'subscribe' | 'unsubscribe' | 'test' | null>(null);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState<'success' | 'error'>('success');
   const [diagnostics, setDiagnostics] = useState<PushDiagnostic[]>([]);
@@ -263,14 +261,15 @@ function PushNotificationPanel({ sessionToken }: { sessionToken: string }) {
 
   useEffect(() => {
     let cancelled = false;
+    setChecking(true);
     void collectDiagnostics(sessionToken).then((items) => {
       if (cancelled) return;
       setDiagnostics(items);
-      setChecking(false);
     }).catch(() => {
       if (cancelled) return;
       setDiagnostics([]);
-      setChecking(false);
+    }).finally(() => {
+      if (!cancelled) setChecking(false);
     });
     return () => { cancelled = true; };
   }, [sessionToken]);
@@ -288,15 +287,54 @@ function PushNotificationPanel({ sessionToken }: { sessionToken: string }) {
     setBusy('subscribe');
     setMessage('');
     try {
-      const result = await subscribeToPush(sessionToken);
+      await subscribeToPush(sessionToken);
       setEnabledAfterClick(true);
       setMessageType('success');
-      setMessage(result.message);
-      setExpanded(false);
-      await refresh();
+      setMessage('Bildirimler etkinleştirildi. Test bildirimi gönderiliyor…');
+      setExpanded(true);
+
+      try {
+        const testMessage = await sendTestPush(sessionToken);
+        setMessage(`Bildirimler etkinleştirildi. ${testMessage}`);
+      } catch (testError) {
+        // The browser confirmation is local; report clearly when remote push fails.
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          await registration.showNotification('Bildirimler etkinleştirildi', {
+            body: 'Yeni veresiye alışverişleri ve ödemeler olduğunda bilgilendirileceksiniz.',
+            icon: '/icon-192.png',
+            badge: '/icon-192.png',
+            tag: 'sd-veresiye-enabled',
+          });
+        } catch {
+          // Browser/device notification settings may block local notifications.
+        }
+        const detail = testError instanceof Error ? testError.message : 'Test bildirimi gönderilemedi.';
+        setMessageType('error');
+        setMessage(`Bildirimler etkinleştirildi; ancak sunucu test bildirimi gönderemedi: ${detail}`);
+      }
+      await refresh().catch(() => undefined);
     } catch (error) {
       setMessageType('error');
       setMessage(error instanceof Error ? error.message : 'Bildirim aboneliği oluşturulamadı.');
+      await refresh().catch(() => undefined);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleUnsubscribe = async () => {
+    setBusy('unsubscribe');
+    setMessage('');
+    try {
+      const result = await unsubscribeFromPush(sessionToken);
+      setEnabledAfterClick(false);
+      setMessageType('success');
+      setMessage(result);
+      await refresh();
+    } catch (error) {
+      setMessageType('error');
+      setMessage(error instanceof Error ? error.message : 'Bildirimler kapatılamadı.');
       await refresh().catch(() => undefined);
     } finally {
       setBusy(null);
@@ -309,91 +347,92 @@ function PushNotificationPanel({ sessionToken }: { sessionToken: string }) {
     try {
       setMessageType('success');
       setMessage(await sendTestPush(sessionToken));
-      setExpanded(true);
       await refresh();
     } catch (error) {
       setMessageType('error');
       setMessage(error instanceof Error ? error.message : 'Test bildirimi gönderilemedi.');
-      setExpanded(true);
-      await refresh().catch(() => undefined);
     } finally {
       setBusy(null);
     }
   };
 
-  if (checking) {
-    return <div className="notify-checking" role="status">Bildirim durumu kontrol ediliyor…</div>;
-  }
-
-  if (subscriptionReady) {
-    return (
-      <section className="notify-enabled" aria-label="Bildirim durumu">
-        <div className="notify-enabled-summary">
-          <span className="notify-enabled-icon"><CheckCircle2 size={17} /></span>
-          <span className="notify-enabled-copy">
-            <strong>Bildirimler açık</strong>
-            <small>Bu cihaz yeni alışveriş ve ödeme hareketlerini alacak.</small>
-          </span>
-          <button
-            type="button"
-            className="notify-enabled-toggle"
-            onClick={() => setExpanded((value) => !value)}
-            aria-expanded={expanded}
-            aria-label={expanded ? 'Bildirim seçeneklerini gizle' : 'Bildirim seçeneklerini göster'}
-          >
-            {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-          </button>
-        </div>
-        {expanded && (
-          <div className="notify-enabled-details">
-            <div className="notify-test-row">
-              <span>Bildirim bağlantısını kontrol etmek için test gönderin.</span>
-              <button type="button" className="notify-test-button" onClick={() => void handleTest()} disabled={busy !== null}>
-                <Bell size={15} /> {busy === 'test' ? 'Gönderiliyor…' : 'Test et'}
-              </button>
-            </div>
-            {message && <p className={`notify-message notify-message-${messageType}`} role="status">{message}</p>}
-            <details className="push-diagnostics">
-              <summary>Bağlantı ayrıntıları</summary>
-              <div className="push-diagnostics-list">
-                {diagnostics.map((item) => (
-                  <div className="push-diagnostic-row" key={item.key}>
-                    <span className={`push-diagnostic-indicator push-diagnostic-${item.status}`} aria-hidden="true">
-                      {item.status === 'ok' ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
-                    </span>
-                    <span className="push-diagnostic-label">{item.label}</span>
-                    <small>{item.detail}</small>
-                  </div>
-                ))}
-              </div>
-            </details>
-          </div>
-        )}
-      </section>
-    );
-  }
-
-  const denied = diagnostics.some((item) => item.key === 'permission' && item.status === 'error');
-  if (denied) {
-    return (
-      <div className="notify-note" role="status">
-        <Bell size={15} />
-        <span>Bildirim izni tarayıcı ayarlarında kapalı. İzinleri açtıktan sonra bu ekrandan tekrar deneyebilirsiniz.</span>
-      </div>
-    );
-  }
+  const handleToggle = () => {
+    if (checking || busy !== null) return;
+    if (subscriptionReady) void handleUnsubscribe();
+    else void handleSubscribe();
+  };
 
   return (
-    <div className="notify-prompt-wrap">
-      <button type="button" className="notify-prompt" onClick={() => void handleSubscribe()} disabled={busy !== null || !sessionToken}>
-        <Bell size={18} />
-        <span>
-          <strong>{busy === 'subscribe' ? 'Bildirimler açılıyor…' : 'Bildirimleri aç'}</strong>
-          Yeni alışveriş ve ödeme olduğunda haber verelim.
-        </span>
-        <ChevronRight size={18} />
+    <div className="notify-control">
+      <button
+        type="button"
+        className={`notify-bell-button ${subscriptionReady ? 'is-active' : 'is-muted'}`}
+        onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded}
+        aria-label={subscriptionReady ? 'Bildirim ayarları, bildirimler açık' : 'Bildirim ayarları, bildirimler kapalı'}
+        title={subscriptionReady ? 'Bildirimler açık' : 'Bildirimler kapalı'}
+      >
+        {subscriptionReady ? <BellRing size={21} /> : <BellOff size={21} />}
+        {subscriptionReady && <span className="notify-bell-dot" aria-hidden="true" />}
       </button>
-      {message && <p className={`notify-message notify-message-${messageType}`} role="alert">{message}</p>}
+
+      {expanded && (
+        <section className="notify-popover" aria-label="Bildirim ayarları">
+          <div className="notify-popover-header">
+            <div>
+              <strong>Bildirim ayarları</strong>
+              <small>Ferhat Büfe · SD Veresiye</small>
+            </div>
+            <button type="button" className="notify-popover-close" onClick={() => setExpanded(false)} aria-label="Bildirim ayarlarını kapat">
+              <X size={17} />
+            </button>
+          </div>
+
+          <div className={`notify-state-card ${subscriptionReady ? 'notify-state-on' : 'notify-state-off'}`}>
+            <div className="notify-state-copy">
+              <strong>{checking ? 'Durum kontrol ediliyor…' : subscriptionReady ? 'Bildirimler açık' : 'Bildirimler kapalı'}</strong>
+              <span>{subscriptionReady
+                ? 'Bu cihaz yeni alışveriş ve ödeme hareketlerinden haberdar edilir.'
+                : 'Yeni hareketleri anında öğrenmek için bildirimleri etkinleştirin.'}</span>
+            </div>
+            <button
+              type="button"
+              className={`notify-switch ${subscriptionReady ? 'notify-switch-on' : ''}`}
+              onClick={handleToggle}
+              disabled={checking || busy !== null || !sessionToken}
+              aria-pressed={subscriptionReady}
+            >
+              {busy === 'subscribe' ? 'Açılıyor…' : busy === 'unsubscribe' ? 'Kapatılıyor…' : subscriptionReady ? 'Kapat' : 'Aktifleştir'}
+            </button>
+          </div>
+
+          <div className="notify-explainer">
+            <div><ShoppingBag size={16} /><span><strong>Yeni veresiye alışverişi:</strong> Ürün hareketi ve güncel borcunuz bildirilir. Örnek: “Güncel borcunuz 420 TL.”</span></div>
+            <div><WalletCards size={16} /><span><strong>Ödeme yapıldığında:</strong> Ödeme tutarı ve kalan borcunuz bildirilir. Borç kapandıysa “Kalan borcunuz 0 TL” mesajı gelir.</span></div>
+          </div>
+
+          {subscriptionReady && (
+            <button type="button" className="notify-test-button notify-test-button-wide" onClick={() => void handleTest()} disabled={busy !== null}>
+              <BellRing size={15} /> {busy === 'test' ? 'Test bildirimi gönderiliyor…' : 'Test bildirimi gönder'}
+            </button>
+          )}
+
+          {message && <p className={`notify-message notify-message-${messageType}`} role="status">{message}</p>}
+
+          <details className="notify-diagnostics">
+            <summary>Bağlantı ayrıntıları</summary>
+            <div className="notify-diagnostics-list">
+              {diagnostics.map((item) => (
+                <div className="notify-diagnostic-row" key={item.key}>
+                  <span className={`notify-diagnostic-status notify-diagnostic-${item.status}`} aria-hidden="true" />
+                  <span className="notify-diagnostic-name">{item.label}</span>
+                  <small>{item.detail}</small>
+                </div>
+              ))}
+            </div>
+          </details>
+        </section>
+      )}
     </div>
   );
 }

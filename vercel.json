@@ -33,6 +33,10 @@
       "destination": "/api/push?fn=test"
     },
     {
+      "source": "/api/veresiye/push-unsubscribe",
+      "destination": "/api/push?fn=unsubscribe"
+    },
+    {
       "source": "/api/veresiye/push-webhook",
       "destination": "/api/push?fn=webhook"
     },

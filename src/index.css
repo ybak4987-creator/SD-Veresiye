@@ -502,3 +502,76 @@ button:focus-visible, input:focus-visible { outline: 2px solid #33a5ff; outline-
   .notify-test-row { align-items:flex-start; flex-direction:column; }
   .notify-test-button { width:100%; }
 }
+
+
+/* SD Veresiye — üst sağ bildirim zil menüsü */
+.customer-header { position: relative; z-index: 12; }
+.customer-header .store-identity { margin-left: 0; }
+.header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.customer-header .header-actions .header-logout { margin-left: 0; }
+.notify-control { position: relative; z-index: 25; flex: 0 0 auto; }
+.notify-bell-button {
+  position: relative; display: grid; place-items: center; width: 43px; height: 43px;
+  padding: 0; border: 1px solid #174b8c; border-radius: 13px;
+  color: #91a7c3; background: linear-gradient(145deg, #082653, #041631);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 5px 16px rgba(0,0,0,.15);
+  transition: .18s ease;
+}
+.notify-bell-button:hover { transform: translateY(-1px); border-color: #178fe0; color: #dff3ff; background: #092e62; }
+.notify-bell-button.is-active { color: #42c7ff; border-color: #087bc8; background: linear-gradient(145deg, #073c70, #05234d); box-shadow: 0 0 0 3px rgba(16,154,231,.1); }
+.notify-bell-button.is-muted { color: #91a7c3; border-color: #244269; }
+.notify-bell-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border: 1px solid #05234d; border-radius: 50%; background: #39d69b; box-shadow: 0 0 0 2px rgba(57,214,155,.12); }
+.notify-popover {
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 40;
+  width: min(370px, calc(100vw - 30px)); padding: 17px;
+  border: 1px solid #174780; border-radius: 18px; color: #eaf4ff;
+  background: linear-gradient(145deg, #061d40, #03132c 78%);
+  box-shadow: 0 22px 55px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.045);
+  animation: notify-popover-in .16s ease-out;
+}
+@keyframes notify-popover-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+.notify-popover-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.notify-popover-header strong, .notify-popover-header small { display: block; }
+.notify-popover-header strong { color: #f2f8ff; font-size: 15px; font-weight: 800; }
+.notify-popover-header small { margin-top: 4px; color: #87a8d0; font-size: 10px; }
+.notify-popover-close { display: grid; place-items: center; width: 29px; height: 29px; flex: 0 0 29px; border: 1px solid #21466f; border-radius: 9px; color: #9db8d8; background: rgba(255,255,255,.035); }
+.notify-popover-close:hover { color: #fff; border-color: #3789c5; }
+.notify-state-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #24466b; border-radius: 13px; background: rgba(8,33,67,.85); }
+.notify-state-on { border-color: rgba(34,177,132,.4); background: linear-gradient(115deg, rgba(5,58,53,.62), rgba(5,31,52,.7)); }
+.notify-state-copy { min-width: 0; }
+.notify-state-copy strong { display: block; color: #eff7ff; font-size: 12px; font-weight: 800; }
+.notify-state-copy span { display: block; margin-top: 4px; color: #9bb7d6; font-size: 10px; line-height: 1.45; }
+.notify-state-on .notify-state-copy span { color: #a4d9c7; }
+.notify-switch { min-width: 93px; min-height: 35px; padding: 0 11px; border: 1px solid #1168aa; border-radius: 9px; color: #d7f2ff; background: #07508a; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.notify-switch:hover:not(:disabled) { border-color: #25a3ef; background: #0867ab; }
+.notify-switch-on { border-color: #177d64; color: #d7fff0; background: #07513f; }
+.notify-switch-on:hover:not(:disabled) { border-color: #29b589; background: #08664d; }
+.notify-switch:disabled { cursor: wait; opacity: .58; }
+.notify-explainer { display: grid; gap: 11px; margin: 14px 1px; }
+.notify-explainer > div { display: flex; align-items: flex-start; gap: 9px; color: #9eb9d7; font-size: 10px; line-height: 1.5; }
+.notify-explainer svg { flex: 0 0 16px; margin-top: 1px; color: #35aeea; }
+.notify-explainer strong { color: #e2efff; font-weight: 750; }
+.notify-test-button-wide { width: 100%; min-height: 37px; margin-top: 1px; }
+.notify-message { font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
+.notify-diagnostics { margin-top: 13px; padding-top: 10px; border-top: 1px solid rgba(121,160,202,.16); }
+.notify-diagnostics summary { color: #7fa5cf; font-size: 10px; font-weight: 700; cursor: pointer; }
+.notify-diagnostics-list { display: grid; gap: 8px; margin-top: 10px; }
+.notify-diagnostic-row { display: grid; grid-template-columns: 7px minmax(0,1fr); gap: 3px 8px; align-items: center; }
+.notify-diagnostic-status { width: 7px; height: 7px; grid-row: span 2; border-radius: 50%; background: #d6a54e; }
+.notify-diagnostic-ok { background: #39c995; }
+.notify-diagnostic-error { background: #e57d7d; }
+.notify-diagnostic-name { color: #bdd0e6; font-size: 9px; }
+.notify-diagnostic-row small { color: #7595b7; font-size: 8px; line-height: 1.4; }
+@media (max-width: 760px) {
+  .customer-header { gap: 8px; }
+  .header-actions { gap: 7px; }
+  .notify-bell-button { width: 39px; height: 39px; border-radius: 11px; }
+  .notify-popover { top: calc(100% + 10px); right: -54px; width: min(370px, calc(100vw - 24px)); padding: 14px; }
+  .notify-state-card { align-items: flex-start; flex-direction: column; }
+  .notify-switch { width: 100%; }
+}
+@media (max-width: 410px) {
+  .customer-header .header-logo { width: 120px; height: auto; }
+  .notify-popover { right: -48px; }
+  .header-actions { gap: 6px; }
+}

@@ -119,6 +119,23 @@ export async function sendTestPush(sessionToken: string): Promise<string> {
     : 'Bu hesap için kayıtlı bildirim cihazı bulunamadı.';
 }
 
+export async function unsubscribeFromPush(sessionToken: string): Promise<string> {
+  if (!sessionToken) throw new Error('Müşteri oturumu bulunamadı. Yeniden giriş yapın.');
+  if (!('serviceWorker' in navigator)) throw new Error('Bu tarayıcı bildirim aboneliğini yönetemiyor.');
+
+  const registration = await navigator.serviceWorker.getRegistration('/sw.js');
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return 'Bu cihazda açık bir bildirim aboneliği bulunamadı.';
+
+  await apiRequest<ApiResult>('/api/veresiye/push-unsubscribe', {
+    session_token: sessionToken,
+    endpoint: subscription.endpoint,
+  });
+  const removed = await subscription.unsubscribe();
+  if (!removed) throw new Error('Tarayıcı bu cihazın bildirim aboneliğini kaldıramadı.');
+  return 'Bildirimler kapatıldı. Bu cihaz artık yeni hareketler için bildirim almayacak.';
+}
+
 export async function collectDiagnostics(sessionToken: string): Promise<PushDiagnostic[]> {
   const secure = window.isSecureContext && window.location.protocol === 'https:';
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
