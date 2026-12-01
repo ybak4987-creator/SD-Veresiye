@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "typecheck:api": "tsc --noEmit -p tsconfig.api.json",
-    "check": "npm run typecheck && npm run typecheck:api && npm run typecheck:node && npm run lint && npm run test:security && npm run test:edge-routing && npm run test:vercel && npm run test:veresiye-routing && npm run test:http && npm run test:brand && npm run test:guidance && npm run test:remember && npm run test:dev-proxy && npm run test:vite-dev-http && npm run test:session-crypto && npm run test:publishable-key && npm run test:cloudflare && npm run test:customer-portal && npm run test:account-allocation && npm run build && npm run test:push-contract",
+    "check": "npm run typecheck && npm run typecheck:api && npm run typecheck:node && npm run lint && npm run test:security && npm run test:customer-only && npm run test:edge-routing && npm run test:vercel && npm run test:veresiye-routing && npm run test:http && npm run test:brand && npm run test:guidance && npm run test:remember && npm run test:dev-proxy && npm run test:vite-dev-http && npm run test:session-crypto && npm run test:publishable-key && npm run test:cloudflare && npm run test:customer-portal && npm run test:account-allocation && npm run build && npm run test:push-contract",
     "test:security": "node scripts/check-security.mjs",
     "test:vercel": "node tests/vercel-proxy-contract.cjs",
     "test:http": "node tests/vercel-proxy-http-smoke.cjs",
@@ -28,7 +28,8 @@
     "test:customer-portal": "node tests/customer-portal-enhancements.cjs",
     "test:account-allocation": "node tests/account-allocation-regression.cjs",
     "test:push-contract": "node tests/push-contract-regression.cjs",
-    "test:veresiye-routing": "node tests/portal-api-routing-regression.cjs"
+    "test:veresiye-routing": "node tests/portal-api-routing-regression.cjs",
+    "test:customer-only": "node tests/customer-only-access-regression.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
