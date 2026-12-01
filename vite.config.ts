@@ -4,7 +4,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 const PROJECT_URL = 'https://ukfeuojhigxxxlnhsmls.supabase.co';
 const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS';
-const ALLOWED_FUNCTIONS = new Set(['veresiye-portal-login', 'veresiye-portal-admin']);
+const ALLOWED_FUNCTIONS = new Set(['veresiye-portal-login']);
 const PUSH_ROUTES: Record<string, string> = {
   'push-status': 'status', 'push-config': 'config', 'push-subscribe': 'subscribe',
   'push-unsubscribe': 'unsubscribe', 'push-test': 'test', 'push-webhook': 'webhook',
