@@ -27,7 +27,7 @@ export type Customer = {
   hasCode?: boolean;
   lastLoginAt?: string | null;
 };
-\n
+
 export type PortalHealth = {
   platform: string;
   proxy: string;
