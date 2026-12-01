@@ -63,7 +63,7 @@ if (!/veresiye_portal_register_login_attempt/.test(loginFunction) || !/x-veresiy
 }
 if (!/\.is\('customer_id', null\)/.test(loginFunction)) failures.push('Legacy name matching must not merge purchases linked to a different customer ID.');
 if (/customer_payments/.test(loginFunction)) failures.push('Customer payment movements must never be sent to the portal.');
-if (!/\\.eq\\('business_id', businessId\\)/.test(loginFunction)) failures.push('Customer ProPOS reads must be scoped to the Ferhat Büfe business.');
+if (!/\.eq\('business_id', businessId\)/.test(loginFunction)) failures.push('Customer ProPOS reads must be scoped to the Ferhat Büfe business.');
 if (!/status: 410/.test(adminFunction) || /verify_staff_pin|verifyAdminToken|rotate_code|set_active|reveal_code/.test(adminFunction)) failures.push('Administrator backend must contain no active management actions.');
 if (/admin-login|handleAdminLogin|Yönetici girişi|admin-entry-link|signInAdmin|loadAdminCustomers/.test(app + lib)) failures.push('Customer portal must expose no administrator login or management UI.');
 if (!/url\.origin !== self\.location\.origin/.test(serviceWorker)) failures.push('Service worker must not cache cross-origin API/Supabase responses.');
