@@ -1,13 +1,18 @@
 /**
- * Static same-origin endpoint for the customer portal.
- * The explicit Vercel rewrite prevents the SPA fallback from intercepting it.
+ * Permanently disabled: the customer portal has no administrator login.
+ * Keep this explicit route so legacy URLs return a clear non-success response.
  */
-import proxyHandler from './veresiye/[function].js';
+type ApiRequest = { method?: string };
+type ApiResponse = {
+  setHeader(name: string, value: string): void;
+  status(code: number): ApiResponse;
+  json(body: unknown): void;
+};
 
-type ProxyRequest = Parameters<typeof proxyHandler>[0];
-type ProxyResponse = Parameters<typeof proxyHandler>[1];
-
-export default async function handler(req: ProxyRequest, res: ProxyResponse): Promise<void> {
-  req.query = { ...(req.query || {}), function: 'veresiye-portal-admin' };
-  await proxyHandler(req, res);
+export default function handler(_req: ApiRequest, res: ApiResponse): void {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.status(410).json({
+    success: false,
+    message: 'Yönetici erişimi bu müşteri portalında kapatılmıştır.',
+  });
 }
