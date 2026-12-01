@@ -9,10 +9,7 @@
 
 const PROJECT_URL = 'https://ukfeuojhigxxxlnhsmls.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS';
-const ALLOWED_FUNCTIONS = new Set([
-  'veresiye-portal-login',
-  'veresiye-portal-admin',
-]);
+const ALLOWED_FUNCTIONS = new Set(['veresiye-portal-login']);
 const MAX_BODY_BYTES = 16 * 1024;
 const UPSTREAM_TIMEOUT_MS = 20_000;
 
