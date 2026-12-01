@@ -27,9 +27,7 @@ export type Customer = {
   hasCode?: boolean;
   lastLoginAt?: string | null;
 };
-
-export type AdminSession = { token: string; name: string; expiresIn: number };
-
+\n
 export type PortalHealth = {
   platform: string;
   proxy: string;
@@ -81,45 +79,6 @@ type CustomerLoginResponse = {
     items: Array<{ product: string; quantity: number | string; unitPrice: number | string; lineTotal?: number | string }>;
   }>;
 };
-
-type AdminCustomerRow = {
-  id: string;
-  name: string;
-  balance: number | string;
-  last_activity: string | null;
-  is_active: boolean;
-  has_code: boolean;
-  last_login_at?: string | null;
-};
-
-type AdminResponse = {
-  success?: boolean;
-  message?: string;
-  admin_token?: string;
-  admin_name?: string;
-  expires_in?: number;
-  customers?: AdminCustomerRow[];
-  code?: string;
-  has_code?: boolean;
-  is_active?: boolean;
-};
-
-function formatLastActivity(value: string | null): string {
-  if (!value) return 'Henüz işlem yok';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Henüz işlem yok';
-  return new Intl.DateTimeFormat('tr-TR', {
-    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul',
-  }).format(date);
-}
-
-async function invokePortalAdmin<T extends AdminResponse>(body: Record<string, unknown>): Promise<T> {
-  assertSupabaseConfigured();
-  const { data, error } = await supabase.functions.invoke<T>('veresiye-portal-admin', { body });
-  if (error) throw new Error('Yönetici işlemi tamamlanamadı. İnternet bağlantısını kontrol edip tekrar deneyin.');
-  if (!data?.success) throw new Error(data?.message || 'Yönetici işlemi tamamlanamadı.');
-  return data;
-}
 
 export type CustomerLoginResult = { customer: Customer; purchases: Purchase[]; sessionToken: string; expiresIn: number };
 
@@ -177,42 +136,3 @@ export async function resumeCustomerSession(sessionToken: string): Promise<Custo
   return customerLogin('', sessionToken);
 }
 
-export async function signInAdmin(pin: string): Promise<AdminSession> {
-  if (!pin.trim()) throw new Error('Yönetici PIN kodunu girin.');
-  const result = await invokePortalAdmin<AdminResponse>({ action: 'login', admin_pin: pin });
-  if (!result.admin_token) throw new Error('Yönetici oturumu oluşturulamadı.');
-  return { token: result.admin_token, name: result.admin_name || 'Yönetici', expiresIn: Number(result.expires_in || 1800) };
-}
-
-export async function loadAdminCustomers(token: string): Promise<Customer[]> {
-  const result = await invokePortalAdmin<AdminResponse>({ action: 'list_customers', admin_token: token });
-  return (result.customers || []).map((customer) => ({
-    id: customer.id,
-    name: customer.name,
-    code: '••••••',
-    balance: Number(customer.balance),
-    lastActivity: formatLastActivity(customer.last_activity),
-    active: customer.is_active,
-    hasCode: customer.has_code,
-    lastLoginAt: customer.last_login_at || null,
-  }));
-}
-
-export async function setCustomerActive(token: string, id: string, active: boolean): Promise<Customer> {
-  const result = await invokePortalAdmin<AdminResponse>({ action: 'set_active', admin_token: token, customer_id: id, active });
-  return { id, name: '', code: '••••••', balance: 0, lastActivity: '', active: Boolean(result.is_active), hasCode: Boolean(result.has_code) };
-}
-
-export async function revealCustomerCode(token: string, id: string): Promise<string> {
-  const result = await invokePortalAdmin<AdminResponse>({ action: 'reveal_code', admin_token: token, customer_id: id });
-  if (!result.code || !/^\d{6}$/.test(result.code)) throw new Error('Giriş kodu gösterilemiyor.');
-  return result.code;
-}
-
-export async function rotateCustomerCode(token: string, id: string): Promise<void> {
-  await invokePortalAdmin<AdminResponse>({ action: 'rotate_code', admin_token: token, customer_id: id });
-}
-
-export async function signOutAdmin(): Promise<void> {
-  // The signed 30-minute token is held only in React memory. Clearing the state is logout.
-}
