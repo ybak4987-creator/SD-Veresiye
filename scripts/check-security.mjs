@@ -23,7 +23,7 @@ if (!/fetch\(`\/api\/veresiye\/\$\{name\}`/.test(supabase)) {
 if (!/veresiye-portal-login/.test(apiProxy) || !/ALLOWED_FUNCTIONS/.test(apiProxy) || /veresiye-portal-admin/.test(apiProxy)) {
   failures.push('Vercel generic proxy must allow-list customer login only; administrator forwarding must be absent.');
 }
-if (!/status\\(410\\)/.test(read('api/portal-admin.ts'))) failures.push('Legacy administrator API route must be permanently closed.');
+if (!/status\(410\)/.test(read('api/portal-admin.ts'))) failures.push('Legacy administrator API route must be permanently closed.');
 if (!/status: 410/.test(adminFunction)) failures.push('Administrator Edge Function must return HTTP 410 and remain disabled.');
 if (!/const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS'/.test(apiProxy) || /SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(apiProxy)) {
   failures.push('Vercel proxy must use the exact current server-side publishable key and never a Supabase secret key.');
@@ -48,7 +48,7 @@ if (!/ukfeuojhigxxxlnhsmls\.supabase\.co/.test(apiProxy)) failures.push('Vercel 
 if (!/req\.headers\[['"]x-forwarded-for['"]\]/.test(apiProxy) || /req\.headers\[['"]x-veresiye-client-ip['"]\]/.test(apiProxy)) {
   failures.push('Vercel proxy must forward only the platform-observed client IP and ignore browser-supplied custom IP headers.');
 }
-if (!/ALLOWED_FUNCTIONS/.test(cloudflareProxy) || !/veresiye-portal-login/.test(cloudflareProxy) || /veresiye-portal-admin/.test(cloudflareProxy)) failures.push('Cloudflare Pages proxy must allow customer login only and reject administrator forwarding.');
+if (!/const ALLOWED_FUNCTIONS = new Set\(\['veresiye-portal-login'\]\)/.test(cloudflareProxy)) failures.push('Cloudflare Pages proxy must allow customer login only and reject administrator forwarding.');
 if (!/const PROJECT_URL = 'https:\/\/ukfeuojhigxxxlnhsmls\.supabase\.co'/.test(cloudflareProxy) || !/const PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS'/.test(cloudflareProxy)) failures.push('Cloudflare proxy must use the exact personal Yunus Supabase project and publishable key.');
 if (/SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(cloudflareProxy)) failures.push('Cloudflare Pages source must never contain a Supabase secret or service-role key.');
 if (!/CF-Connecting-IP/.test(cloudflareProxy) || !/X-Veresiye-Client-IP/.test(cloudflareProxy) || /headers\.get\(['"]X-Veresiye-Client-IP['"]\)/i.test(cloudflareProxy)) failures.push('Cloudflare proxy must forward the edge-provided client IP and ignore browser-supplied IP headers.');
