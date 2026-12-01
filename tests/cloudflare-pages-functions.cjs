@@ -62,20 +62,16 @@ const path = require('node:path');
     assert.equal(response.headers.get('cache-control'), 'no-store, max-age=0');
     assert.match((await response.json()).message, /Giriş kodu geçersiz/);
 
-    // Admin requests use only the allow-listed admin Edge Function.
-    setFetch(async (url, options) => {
-      assert.equal(url, 'https://ukfeuojhigxxxlnhsmls.supabase.co/functions/v1/veresiye-portal-admin');
-      assert.equal(options.headers.apikey, 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS');
-      return new Response(JSON.stringify({ success: true, admin_token: 'test-token' }), {
-        status: 200, headers: { 'Content-Type': 'application/json' },
-      });
-    });
+    // Legacy admin requests are rejected locally and must never reach Supabase.
+    calls.length = 0;
+    setFetch(async () => { throw new Error('administrator route must not call Supabase'); });
     response = await invoke('veresiye-portal-admin', {
       body: JSON.stringify({ action: 'login', admin_pin: 'test-pin' }),
       headers: { 'Content-Type': 'application/json' },
     });
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).admin_token, 'test-token');
+    assert.equal(response.status, 404);
+    assert.equal((await response.json()).success, false);
+    assert.equal(calls.length, 0, 'administrator routes must never be forwarded');
 
     // Health must not report success for an unexpected upstream status/body.
     setFetch(async () => new Response(JSON.stringify({ success: true }), { status: 200 }));
@@ -132,7 +128,7 @@ const path = require('node:path');
     assert.equal(response.status, 413);
 
     assert.equal(calls.length, 0, 'Invalid requests must never call the upstream');
-    console.log('PASS: Cloudflare Pages Function routing, real health contract, login/admin forwarding, exact Supabase target/key, upstream status/body pass-through, trusted IP handling, cache control, allow-list, method, OPTIONS, JSON, payload-size, and network-error handling. Supabase upstream is mocked; no live customer data is accessed.');
+    console.log('PASS: Cloudflare Pages Function routing, real health contract, customer login forwarding and administrator-route rejection, exact Supabase target/key, upstream status/body pass-through, trusted IP handling, cache control, allow-list, method, OPTIONS, JSON, payload-size, and network-error handling. Supabase upstream is mocked; no live customer data is accessed.');
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
