@@ -21,10 +21,14 @@ if (!/fetch\(`\/api\/veresiye\/\$\{name\}`/.test(supabase)) {
   failures.push('Browser requests must use the same-origin Vercel API proxy.');
 }
 if (!/veresiye-portal-login/.test(apiProxy) || !/ALLOWED_FUNCTIONS/.test(apiProxy) || /veresiye-portal-admin/.test(apiProxy)) {
-  failures.push('Vercel generic proxy must allow-list customer login only; administrator forwarding must be absent.');
+  failures.push('Vercel customer portal proxy must allow-list customer login only; ProPOS admin calls must use Supabase directly.');
 }
-if (!/status\(410\)/.test(read('api/portal-admin.ts'))) failures.push('Legacy administrator API route must be permanently closed.');
-if (!/status: 410/.test(adminFunction)) failures.push('Administrator Edge Function must return HTTP 410 and remain disabled.');
+if (!/status\(410\)/.test(read('api/portal-admin.ts'))) failures.push('Legacy administrator route on the customer website must remain permanently closed.');
+if (!/verify_staff_pin/.test(adminFunction) || !/verifyAdminToken/.test(adminFunction) || !/\.eq\('role', 'admin'\)/.test(adminFunction)) failures.push('ProPOS customer-code management must verify an active admin PIN and role server-side.');
+if (!/veresiye_portal_register_login_attempt/.test(adminFunction) || !/x-veresiye-client-ip/.test(adminFunction)) failures.push('ProPOS administrator PIN attempts must remain rate limited.');
+if (!/AES-GCM/.test(read('supabase/functions/veresiye-portal-admin/_shared/crypto.ts'))) failures.push('ProPOS customer codes must remain encrypted for authorized reveal.');
+if (!/rotate_code/.test(adminFunction) || !/set_active/.test(adminFunction) || !/reveal_code/.test(adminFunction)) failures.push('ProPOS customer code rotation, access toggle, and reveal actions must remain available.');
+if (!/\[functions\.veresiye-portal-admin\][\s\S]*?verify_jwt = false/.test(read('supabase/config.toml'))) failures.push('The ProPOS Edge Function must retain its original app-level PIN/token authentication mode.');
 if (!/const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS'/.test(apiProxy) || /SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(apiProxy)) {
   failures.push('Vercel proxy must use the exact current server-side publishable key and never a Supabase secret key.');
 }
@@ -63,9 +67,9 @@ if (!/veresiye_portal_register_login_attempt/.test(loginFunction) || !/x-veresiy
 }
 if (!/\.is\('customer_id', null\)/.test(loginFunction)) failures.push('Legacy name matching must not merge purchases linked to a different customer ID.');
 if (/customer_payments/.test(loginFunction)) failures.push('Customer payment movements must never be sent to the portal.');
-if (!/\.eq\('business_id', businessId\)/.test(loginFunction)) failures.push('Customer ProPOS reads must be scoped to the Ferhat Büfe business.');
-if (!/status: 410/.test(adminFunction) || /verify_staff_pin|verifyAdminToken|rotate_code|set_active|reveal_code/.test(adminFunction)) failures.push('Administrator backend must contain no active management actions.');
+if (!/\.eq\('business_id', businessId\)/.test(loginFunction + adminFunction)) failures.push('ProPOS customer reads and writes must be scoped to the Ferhat Büfe business.');
 if (/admin-login|handleAdminLogin|Yönetici girişi|admin-entry-link|signInAdmin|loadAdminCustomers/.test(app + lib)) failures.push('Customer portal must expose no administrator login or management UI.');
+if (!/status\(410\)/.test(read('api/portal-admin.ts'))) failures.push('Customer website administrator API route must remain disabled.');
 if (!/url\.origin !== self\.location\.origin/.test(serviceWorker)) failures.push('Service worker must not cache cross-origin API/Supabase responses.');
 if (readdirSync(join(root, 'supabase/migrations')).some((name) => name.endsWith('.sql'))) failures.push('No portal-only schema migration should be bundled as an alternative to the shared ProPOS database migration.');
 for (const fn of ['veresiye-portal-login', 'veresiye-portal-admin']) {
@@ -93,4 +97,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log('PASS: customer-only portal, closed administrator API/Edge Function, customer HMAC and database rate limits, signed sessions, ProPOS business isolation, Vite/Vercel/Cloudflare proxy allow-lists, no browser Supabase secret, hidden payment data, project separation, original Yunus ProPOS brand, and PWA configuration.');
+console.log('PASS: customer-only portal UI and website API, restored ProPOS-only PIN-gated admin Edge Function, customer HMAC/database rate limits, signed sessions, business isolation, portal proxy allow-lists, no browser Supabase secret, hidden payment data, project separation, brand and PWA configuration.');
