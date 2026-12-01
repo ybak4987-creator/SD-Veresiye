@@ -22,12 +22,12 @@ assert.ok(fallbackIndex > Math.max(...required.map(([source]) => rewrites.findIn
   'all API rewrites must precede the SPA fallback');
 
 const loginRoute = fs.readFileSync(path.join(root, 'api/portal-login.ts'), 'utf8');
-assert.match(loginRoute, /import proxyHandler from '\\.\/veresiye\/\\[function\\]\\.js'/);
+assert.match(loginRoute, /import proxyHandler from '\.\/veresiye\/\[function\]\.js'/);
 assert.ok(loginRoute.includes("function: 'veresiye-portal-login'"));
-assert.match(loginRoute, /await proxyHandler\\(req, res\\)/);
+assert.match(loginRoute, /await proxyHandler\(req, res\)/);
 assert.ok(config.functions['api/portal-login.ts'], 'customer login proxy must have a configured function duration');
 
 const adminRoute = fs.readFileSync(path.join(root, 'api/portal-admin.ts'), 'utf8');
-assert.match(adminRoute, /status\\(410\\)/, 'legacy admin route must be disabled');
-assert.doesNotMatch(adminRoute, /proxyHandler|functions\\/v1\\//, 'legacy admin route must not forward upstream');
+assert.match(adminRoute, /status\(410\)/, 'legacy admin route must be disabled');
+assert.doesNotMatch(adminRoute, /proxyHandler|functions\/v1\//, 'legacy admin route must not forward upstream');
 console.log('Veresiye static API routing regression: PASS');
