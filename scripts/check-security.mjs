@@ -20,9 +20,11 @@ const vercel = JSON.parse(read('vercel.json'));
 if (!/fetch\(`\/api\/veresiye\/\$\{name\}`/.test(supabase)) {
   failures.push('Browser requests must use the same-origin Vercel API proxy.');
 }
-if (!/veresiye-portal-login/.test(apiProxy) || !/veresiye-portal-admin/.test(apiProxy) || !/ALLOWED_FUNCTIONS/.test(apiProxy)) {
-  failures.push('Vercel proxy must allow-list only the two Veresiye Edge Functions.');
+if (!/veresiye-portal-login/.test(apiProxy) || !/ALLOWED_FUNCTIONS/.test(apiProxy) || /veresiye-portal-admin/.test(apiProxy)) {
+  failures.push('Vercel generic proxy must allow-list customer login only; administrator forwarding must be absent.');
 }
+if (!/status\\(410\\)/.test(read('api/portal-admin.ts'))) failures.push('Legacy administrator API route must be permanently closed.');
+if (!/status: 410/.test(adminFunction)) failures.push('Administrator Edge Function must return HTTP 410 and remain disabled.');
 if (!/const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS'/.test(apiProxy) || /SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(apiProxy)) {
   failures.push('Vercel proxy must use the exact current server-side publishable key and never a Supabase secret key.');
 }
@@ -46,7 +48,7 @@ if (!/ukfeuojhigxxxlnhsmls\.supabase\.co/.test(apiProxy)) failures.push('Vercel 
 if (!/req\.headers\[['"]x-forwarded-for['"]\]/.test(apiProxy) || /req\.headers\[['"]x-veresiye-client-ip['"]\]/.test(apiProxy)) {
   failures.push('Vercel proxy must forward only the platform-observed client IP and ignore browser-supplied custom IP headers.');
 }
-if (!/ALLOWED_FUNCTIONS/.test(cloudflareProxy) || !/veresiye-portal-login/.test(cloudflareProxy) || !/veresiye-portal-admin/.test(cloudflareProxy)) failures.push('Cloudflare Pages proxy must allow only the two approved Supabase Edge Functions.');
+if (!/ALLOWED_FUNCTIONS/.test(cloudflareProxy) || !/veresiye-portal-login/.test(cloudflareProxy) || /veresiye-portal-admin/.test(cloudflareProxy)) failures.push('Cloudflare Pages proxy must allow customer login only and reject administrator forwarding.');
 if (!/const PROJECT_URL = 'https:\/\/ukfeuojhigxxxlnhsmls\.supabase\.co'/.test(cloudflareProxy) || !/const PUBLISHABLE_KEY = 'sb_publishable_b-cFhb97kOd3mLQnBi_SGQ_8oNQPkzS'/.test(cloudflareProxy)) failures.push('Cloudflare proxy must use the exact personal Yunus Supabase project and publishable key.');
 if (/SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/.test(cloudflareProxy)) failures.push('Cloudflare Pages source must never contain a Supabase secret or service-role key.');
 if (!/CF-Connecting-IP/.test(cloudflareProxy) || !/X-Veresiye-Client-IP/.test(cloudflareProxy) || /headers\.get\(['"]X-Veresiye-Client-IP['"]\)/i.test(cloudflareProxy)) failures.push('Cloudflare proxy must forward the edge-provided client IP and ignore browser-supplied IP headers.');
@@ -56,17 +58,14 @@ if (/VITE_[A-Z0-9_]*SUPABASE|SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY|sb_s
   failures.push('.env.example must not expose browser-prefixed keys or Supabase secret/service-role credentials.');
 }
 if (!/hmacHex\('customer-access-code', code\)/.test(loginFunction)) failures.push('Customer codes must be fingerprinted server-side.');
-if (!/veresiye_portal_register_login_attempt/.test(loginFunction) || !/x-veresiye-client-ip/.test(loginFunction) || !/x-veresiye-client-ip/.test(adminFunction)) {
-  failures.push('Portal login rate limiting must use the server-forwarded client IP.');
+if (!/veresiye_portal_register_login_attempt/.test(loginFunction) || !/x-veresiye-client-ip/.test(loginFunction)) {
+  failures.push('Customer portal login rate limiting must use the server-forwarded client IP.');
 }
 if (!/\.is\('customer_id', null\)/.test(loginFunction)) failures.push('Legacy name matching must not merge purchases linked to a different customer ID.');
 if (/customer_payments/.test(loginFunction)) failures.push('Customer payment movements must never be sent to the portal.');
-if (!/\.eq\('business_id', businessId\)/.test(loginFunction + adminFunction)) failures.push('ProPOS reads must be scoped to the Ferhat Büfe business.');
-if (!/verify_staff_pin/.test(adminFunction) || !/\.eq\('role', 'admin'\)/.test(adminFunction)) failures.push('Admin actions must verify an active ProPOS admin PIN and admin role.');
-if (!/AES-GCM/.test(read('supabase/functions/veresiye-portal-admin/_shared/crypto.ts'))) failures.push('Customer codes must be encrypted for the admin reveal action.');
-if (!/rotate_code/.test(adminFunction) || !/set_active/.test(adminFunction) || !/reveal_code/.test(adminFunction)) failures.push('Admin code reveal, rotation, or access toggle actions are missing.');
-if (!/Kod: \{customer\.hasCode \? \(revealedCodes\[customer\.id\] \|\| '••••••'\)/.test(app)) failures.push('Admin customer list must mask access codes by default.');
-if (!/code-eye-button/.test(app) || !/toggleCodeVisibility/.test(app)) failures.push('Admin customer list must include eye-button code reveal.');
+if (!/\\.eq\\('business_id', businessId\\)/.test(loginFunction)) failures.push('Customer ProPOS reads must be scoped to the Ferhat Büfe business.');
+if (!/status: 410/.test(adminFunction) || /verify_staff_pin|verifyAdminToken|rotate_code|set_active|reveal_code/.test(adminFunction)) failures.push('Administrator backend must contain no active management actions.');
+if (/admin-login|handleAdminLogin|Yönetici girişi|admin-entry-link|signInAdmin|loadAdminCustomers/.test(app + lib)) failures.push('Customer portal must expose no administrator login or management UI.');
 if (!/url\.origin !== self\.location\.origin/.test(serviceWorker)) failures.push('Service worker must not cache cross-origin API/Supabase responses.');
 if (readdirSync(join(root, 'supabase/migrations')).some((name) => name.endsWith('.sql'))) failures.push('No portal-only schema migration should be bundled as an alternative to the shared ProPOS database migration.');
 for (const fn of ['veresiye-portal-login', 'veresiye-portal-admin']) {
@@ -94,4 +93,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log('PASS: ProPOS-backed Edge Functions, Vite development API middleware, Vercel and Cloudflare production proxies, no browser Supabase secret, admin PIN authorization, masked codes, customer isolation, hidden payment data, project separation, original Yunus ProPOS brand, and PWA configuration.');
+console.log('PASS: customer-only portal, closed administrator API/Edge Function, customer HMAC and database rate limits, signed sessions, ProPOS business isolation, Vite/Vercel/Cloudflare proxy allow-lists, no browser Supabase secret, hidden payment data, project separation, original Yunus ProPOS brand, and PWA configuration.');
