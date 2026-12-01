@@ -21,7 +21,7 @@ type VercelResponse = {
 
 // Health is served by this dynamic route at /api/veresiye/health.
 const PROJECT_URL = 'https://ukfeuojhigxxxlnhsmls.supabase.co';
-const ALLOWED_FUNCTIONS = new Set(['veresiye-portal-login', 'veresiye-portal-admin']);
+const ALLOWED_FUNCTIONS = new Set(['veresiye-portal-login']);
 const MAX_BODY_BYTES = 16 * 1024;
 // Supabase publishable keys are designed for public-client use. Keeping this
 // server-side fallback avoids a fragile secret setup; never put a service-role key here.
