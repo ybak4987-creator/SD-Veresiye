@@ -1,15 +1,15 @@
 // MEYUBA Veresiye — service worker
 // Amaç: uygulama kabuğunu önbelleğe alıp açılışı hızlandırmak.
 // Kural: API yanıtları ASLA önbelleğe alınmaz.
-const CACHE_NAME = 'meyuba-veresiye-v15';
+const CACHE_NAME = 'meyuba-veresiye-v16';
 const APP_SHELL = [
   '/',
-  '/manifest.webmanifest',
-  '/meyuba-logo-header.webp',
-  '/meyuba-app-icon-192.webp',
-  '/meyuba-app-icon-512.webp',
-  '/meyuba-maskable-icon-512.webp',
-  '/meyuba-apple-touch-icon.png',
+  '/manifest.webmanifest?v=20261217',
+  '/meyuba-logo-header.webp?v=20261217',
+  '/meyuba-app-icon-192.webp?v=20261217',
+  '/meyuba-app-icon-512.webp?v=20261217',
+  '/meyuba-maskable-icon-512.webp?v=20261217',
+  '/meyuba-apple-touch-icon.png?v=20261217',
 ];
 
 self.addEventListener('install', (event) => {
@@ -85,7 +85,7 @@ self.addEventListener('push', (event) => {
   const target = typeof payload.url === 'string' ? payload.url : '/';
 
   event.waitUntil(self.registration.showNotification(title, {
-    body, tag, icon: '/meyuba-app-icon-192.webp', badge: '/meyuba-app-icon-192.webp',
+    body, tag, icon: '/meyuba-app-icon-192.webp?v=20261217', badge: '/meyuba-app-icon-192.webp?v=20261217',
     renotify: false, data: { url: target },
   }));
 });
