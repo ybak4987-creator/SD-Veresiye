@@ -89,8 +89,8 @@ const officialMeyubaAssets = [
   'public/meyuba-apple-touch-icon.png',
 ];
 if (!officialMeyubaAssets.every((asset) => existsSync(join(root, asset)))) failures.push('Official MEYUBA logo and installable app icons are missing.');
-if (!/meyuba-logo-header\\.webp/.test(app) || !existsSync(join(root, 'public/meyuba-logo-header.webp'))) failures.push('The official MEYUBA wordmark must be used in the portal.');
-if (!/meyuba-app-icon-512\\.webp/.test(app)) failures.push('Compact brand positions must use the official MEYUBA app icon.');
+if (!/meyuba-logo-header\.webp/.test(app) || !existsSync(join(root, 'public/meyuba-logo-header.webp'))) failures.push('The official MEYUBA wordmark must be used in the portal.');
+if (!/meyuba-app-icon-512\.webp/.test(app)) failures.push('Compact brand positions must use the official MEYUBA app icon.');
 if (['public/silopi-dijital-logo.png', 'public/icon-192.png', 'public/icon-512.png', 'public/apple-touch-icon.png', 'public/favicon.png'].some((asset) => existsSync(join(root, asset)))) failures.push('Legacy Silopi Dijital brand assets must not remain in the live public folder.');
 if (!existsSync(join(root, 'vercel.json'))) failures.push('Vercel deployment configuration is missing.');
 if (vercel.outputDirectory !== 'dist' || !vercel.functions?.['api/veresiye/[function].ts']) failures.push('Vercel build output or API function configuration is incomplete.');
