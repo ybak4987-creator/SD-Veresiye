@@ -141,25 +141,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid #33a5ff; outline-
 
 
 
-/* Official Yunus ProPOS brand assets are reused without redrawing or recoloring. */
-.brand-lockup-official { gap: 10px; }
-.brand-logo-wordmark { display: block; width: 145px; max-width: 100%; height: auto; object-fit: contain; }
-.brand-product-label { padding-left: 10px; border-left: 1px solid rgba(48, 156, 240, .55); }
-.brand-product-label strong { color: #eef5ff; font-size: 11px; letter-spacing: .12em; }
-.brand-product-label small { color: #92b5d8; font-size: 7px; letter-spacing: .15em; }
+/* Official MEYUBA logo and app icon assets. */
+.brand-lockup-official { gap: 9px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.brand-logo-full { display: block; width: 82px; height: 65px; flex: 0 0 82px; object-fit: contain; border: 1px solid rgba(8,183,197,.20); border-radius: 9px; background: #fff; }
+.brand-product-label { padding-left: 9px; border-left: 1px solid rgba(8,183,197,.42); }
+.brand-product-label strong { color: #f5f8ff; font-size: 14px; letter-spacing: .04em; }
+.brand-product-label small { color: #70dce4; font-size: 8px; letter-spacing: .15em; }
 .brand-mark { object-fit: contain; background: transparent; box-shadow: none; }
-.login-brand-main .brand-lockup { min-width: 0; }
-.customer-brand .brand-lockup { min-width: 0; }
+.login-brand-main .brand-lockup, .customer-brand .brand-lockup { min-width: 0; }
 @media (max-width: 760px) {
-  .brand-logo-wordmark { width: 126px; }
-  .brand-product-label { padding-left: 8px; }
-  .brand-product-label strong { font-size: 10px; }
-  .brand-product-label small { font-size: 6px; }
+  .brand-logo-full { width: 74px; height: 59px; flex-basis: 74px; }
+  .login-brand-main .brand-logo-full { width: 76px; height: 60px; flex-basis: 76px; }
+  .customer-brand .brand-logo-full { width: 66px; height: 53px; flex-basis: 66px; }
+  .brand-lockup-official { gap: 7px; }
 }
 @media (max-width: 410px) {
-  .brand-logo-wordmark { width: 112px; }
-  .brand-product-label { padding-left: 6px; }
-  .brand-product-label strong { font-size: 9px; }
+  .brand-product-label strong { font-size: 12px; }
+  .brand-product-label small { font-size: 7px; }
 }
 
 
