@@ -19,6 +19,9 @@
     },
     "api/portal-admin.ts": {
       "maxDuration": 30
+    },
+    "api/veresiye/push-reminder.ts": {
+      "maxDuration": 30
     }
   },
   "rewrites": [
