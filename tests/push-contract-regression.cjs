@@ -7,6 +7,8 @@ const api = read('api/push.ts');
 const notifications = read('src/notifications.ts');
 const app = read('src/App.tsx');
 const serviceWorker = read('public/sw.js');
+const pushEdge = read('supabase/functions/veresiye-push-list/index.ts');
+const returnMigration = read('database/migrations/20261217150000_veresiye_push_sale_returns.sql');
 const vercel = JSON.parse(read('vercel.json'));
 
 for (const route of ['push-status', 'push-config', 'push-subscribe', 'push-unsubscribe', 'push-test', 'push-webhook']) {
@@ -32,6 +34,14 @@ const bellAt = app.indexOf('<PushNotificationPanel sessionToken={sessionToken} /
 const logoutAt = app.indexOf('<button className="header-logout"', headerActionsAt);
 assert.ok(headerActionsAt >= 0 && storeAt < bellAt && bellAt < logoutAt, 'notification bell must sit in the top header immediately after Ferhat Büfe');
 assert.ok(app.indexOf('<PushNotificationPanel sessionToken={sessionToken} />', app.indexOf('<main className="customer-main">')) < 0, 'notification panel must not sit under customer profile');
+assert.ok(api.includes("['sales', 'customer_payments', 'sale_returns']"), 'webhook must accept sale_returns INSERT events');
+assert.ok(pushEdge.includes('["sales","customer_payments","sale_returns"]'), 'Edge Function must validate sale_returns events');
+assert.ok(pushEdge.includes('db.from("sale_returns")'), 'return notifications must resolve the inserted return row');
+assert.ok(pushEdge.includes('["credit","split"].includes(String(sale.payment_method))'), 'return notifications must only follow returns that affect customer credit');
+assert.ok(pushEdge.includes('eventKey=`sale_returns:${sale.id}:${refundTotal.toFixed(2)}`'), 'multiple returned items in one transaction must deduplicate to one notification');
+assert.ok(pushEdge.includes('title="İade işlemi kaydedildi"'), 'return notifications must have a clear title');
+assert.ok(returnMigration.includes('sd_veresiye_push_sale_returns_insert'), 'database migration must attach the generic push webhook to sale_returns');
+assert.ok(returnMigration.includes("'sale_returns'::text"), 'push event constraint must allow sale_returns events');
 assert.ok(serviceWorker.includes("self.addEventListener('push'"));
 assert.ok(serviceWorker.includes("self.addEventListener('notificationclick'"));
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'supabase/functions/veresiye-push-list/index.ts')));
