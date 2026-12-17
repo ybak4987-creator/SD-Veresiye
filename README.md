@@ -1,6 +1,6 @@
-# SilopiDijital Veresiye 0.3.2
+# MEYUBA Veresiye 0.3.2
 
-Ferhat Büfe müşterileri için Silopi Dijital markalı, telefona kurulabilir müşteri veresiye portalı.
+Ferhat Büfe müşterileri için MEYUBA markalı, telefona kurulabilir müşteri veresiye portalı.
 
 ## Teknoloji
 
@@ -52,7 +52,7 @@ Bu komut frontend/API typecheck, ESLint, güvenlik/regresyon testleri, HMAC/hat�
 
 ## Resmi marka dosyaları
 
-`public/silopi-dijital-logo.png`, `icon-192.png` ve `icon-512.png` Yunus ProPOS kaynak paketinden birebir alınmıştır. Logo/ikon dosyalarını değiştirmeyin.
+Resmî MEYUBA logosu `public/meyuba-logo-header.webp`; Android/PWA simgeleri `public/meyuba-app-icon-192.webp`, `public/meyuba-app-icon-512.webp` ve `public/meyuba-maskable-icon-512.webp` dosyalarıdır. Eski Silopi simge yolları kullanılmaz.
 
 ## Girişte beni hatırla
 
