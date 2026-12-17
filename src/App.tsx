@@ -102,12 +102,12 @@ function buildProductAppealUrl(customer: Customer, purchase: Purchase, item: Pur
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   if (compact) {
-    return <img src="/icon-512.png" alt="Silopi Dijital" className="brand-mark" />;
+    return <img src="/meyuba-app-icon-512.webp" alt="MEYUBA amblemi" className="brand-mark" />;
   }
 
   return (
     <div className="brand-lockup brand-lockup-official">
-      <img src="/silopi-dijital-logo.png" alt="Silopi Dijital" className="brand-logo-wordmark" />
+      <img src="/meyuba-logo-header.webp" alt="MEYUBA Yazılım ve Teknoloji resmî logosu" className="brand-logo-full" />
       <div className="brand-product-label"><strong>VERESİYE</strong><small>FERHAT BÜFE</small></div>
     </div>
   );
