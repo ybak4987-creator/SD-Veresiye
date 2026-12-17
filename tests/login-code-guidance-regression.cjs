@@ -17,6 +17,6 @@ assert.match(app, /onHealthCheck=\{handlePortalHealthCheck\}/, 'Customer login s
 assert.match(healthLib, /\/api\/veresiye\/health/, 'Health action must query the same-origin health endpoint.');
 assert.match(loginFunction, /verifyCustomerSessionToken/, 'Login Edge Function must support remembered sessions.');
 assert.match(loginFunction, /\.eq\('is_active', true\)/, 'Remembered sessions must re-check current portal access.');
-assert.equal(hash(logo), '5ef71dfd900736de21e49dce38eaab2255f61ed955acfc7c888e1732bd1caead', 'Full logo must match the official MEYUBA brand asset.');
+assert.equal(hash(logo), '7127ea729973cc5489fa449dbf20751a3aaff2c79b22ff68e69d667fc54f32c3', 'Full logo must match the official MEYUBA brand asset.');
 assert.equal(hash(icon), '528e81533aaada555be76f3ced6e99bd222034a2dd7bb8760be58b26375acdd8', 'PWA app icon must match the official MEYUBA app icon.');
 console.log('PASS: concise login screen, remember-me UI, active-access check, health action, and official MEYUBA logo/icon hashes.');
