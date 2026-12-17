@@ -185,7 +185,7 @@ async function handleWebhook(req: Request, res: Response, body: JsonRecord): Pro
   if (!constantTimeEqual(receivedSecret, expectedSecret)) {
     sendJson(res, 401, { success: false, message: 'Yetkisiz webhook.' }); return;
   }
-  if (body.type !== 'INSERT' || body.schema !== 'public' || !['sales', 'customer_payments'].includes(String(body.table))) {
+  if (body.type !== 'INSERT' || body.schema !== 'public' || !['sales', 'customer_payments', 'sale_returns'].includes(String(body.table))) {
     sendJson(res, 400, { success: false, message: 'Desteklenmeyen veritabanı olayı.' }); return;
   }
   const record = body.record && typeof body.record === 'object' && !Array.isArray(body.record) ? body.record as JsonRecord : null;
