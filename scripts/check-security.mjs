@@ -81,10 +81,17 @@ if (existsSync(join(root, 'supabase/functions/customer-login')) || existsSync(jo
 if (!/project_id\s*=\s*"ukfeuojhigxxxlnhsmls"/.test(read('supabase/config.toml'))) failures.push('Supabase CLI config must target the personal Yunus project.');
 if (!/\/api\/veresiye\/health/.test(apiProxy + lib)) failures.push('Vite and Vercel must expose the safe Supabase upstream health endpoint.');
 if (!/server\.middlewares\.use/.test(viteConfig) || !/functions\/v1\/\$\{route\}/.test(viteConfig)) failures.push('Vite local development must route same-origin API requests to the Supabase Edge Functions.');
-if (!existsSync(join(root, 'public/icon-192.png')) || !existsSync(join(root, 'public/icon-512.png')) || !existsSync(join(root, 'public/apple-touch-icon.png'))) failures.push('Official installable PWA icons are missing.');
-if (!/silopi-dijital-logo\.png/.test(app) || !existsSync(join(root, 'public/silopi-dijital-logo.png'))) failures.push('The official Yunus ProPOS wordmark must be reused in the portal.');
-if (!/icon-512\.png/.test(app)) failures.push('Compact brand positions must use the official Yunus ProPOS app icon.');
-if (existsSync(join(root, 'public/silopi-dijital-mark.png'))) failures.push('The substituted portal logo asset must not be present.');
+const officialMeyubaAssets = [
+  'public/meyuba-logo-header.webp',
+  'public/meyuba-app-icon-192.webp',
+  'public/meyuba-app-icon-512.webp',
+  'public/meyuba-maskable-icon-512.webp',
+  'public/meyuba-apple-touch-icon.png',
+];
+if (!officialMeyubaAssets.every((asset) => existsSync(join(root, asset)))) failures.push('Official MEYUBA logo and installable app icons are missing.');
+if (!/meyuba-logo-header\.webp/.test(app) || !existsSync(join(root, 'public/meyuba-logo-header.webp'))) failures.push('The official MEYUBA wordmark must be used in the portal.');
+if (!/meyuba-app-icon-512\.webp/.test(app)) failures.push('Compact brand positions must use the official MEYUBA app icon.');
+if (['public/silopi-dijital-logo.png', 'public/icon-192.png', 'public/icon-512.png', 'public/apple-touch-icon.png', 'public/favicon.png'].some((asset) => existsSync(join(root, asset)))) failures.push('Legacy Silopi Dijital brand assets must not remain in the live public folder.');
 if (!existsSync(join(root, 'vercel.json'))) failures.push('Vercel deployment configuration is missing.');
 if (vercel.outputDirectory !== 'dist' || !vercel.functions?.['api/veresiye/[function].ts']) failures.push('Vercel build output or API function configuration is incomplete.');
 if (!existsSync(join(root, '.nvmrc')) || read('.nvmrc').trim() !== '22') failures.push('Node.js build version must be pinned to 22.');

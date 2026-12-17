@@ -7,8 +7,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const app = read('src/App.tsx');
 const loginFunction = read('supabase/functions/veresiye-portal-login/index.ts');
 const healthLib = read('src/lib/veresiye.ts');
-const logo = fs.readFileSync(path.join(root, 'public/silopi-dijital-logo.png'));
-const icon = fs.readFileSync(path.join(root, 'public/icon-512.png'));
+const logo = fs.readFileSync(path.join(root, 'public/meyuba-logo-header.webp'));
+const icon = fs.readFileSync(path.join(root, 'public/meyuba-app-icon-512.webp'));
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 assert.match(app, /Beni hatırla/, 'Customer login must expose the remember-me option.');
 assert.doesNotMatch(app, /Hangi kodu girmeliyim|WEB ERİŞİMİ AÇIK sadece izin durumu/,
@@ -17,6 +17,6 @@ assert.match(app, /onHealthCheck=\{handlePortalHealthCheck\}/, 'Customer login s
 assert.match(healthLib, /\/api\/veresiye\/health/, 'Health action must query the same-origin health endpoint.');
 assert.match(loginFunction, /verifyCustomerSessionToken/, 'Login Edge Function must support remembered sessions.');
 assert.match(loginFunction, /\.eq\('is_active', true\)/, 'Remembered sessions must re-check current portal access.');
-assert.equal(hash(logo), '57fb19df4826107ce91041d453472216aca77bebe7987ba3903c3b731b318ddd', 'Full logo must be byte-identical to the Yunus ProPOS official wordmark.');
-assert.equal(hash(icon), '6b05aadd4e16aa794e6badfb47504ec65dbef352f2dfe12f9a93f97d40c18eaa', 'PWA app icon must be byte-identical to the Yunus ProPOS official app icon.');
-console.log('PASS: concise login screen, remember-me UI, active-access check, health action, and original Yunus ProPOS logo/icon hashes.');
+assert.equal(hash(logo), '7127ea729973cc5489fa449dbf20751a3aaff2c79b22ff68e69d667fc54f32c3', 'Full logo must match the official MEYUBA brand asset.');
+assert.equal(hash(icon), '528e81533aaada555be76f3ced6e99bd222034a2dd7bb8760be58b26375acdd8', 'PWA app icon must match the official MEYUBA app icon.');
+console.log('PASS: concise login screen, remember-me UI, active-access check, health action, and official MEYUBA logo/icon hashes.');

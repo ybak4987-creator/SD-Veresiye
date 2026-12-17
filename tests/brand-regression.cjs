@@ -2,17 +2,38 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const serviceWorker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.webmanifest'), 'utf8'));
-assert.match(app, /src="\/silopi-dijital-logo\.png"/, 'The exact Yunus ProPOS horizontal logo must be used in the portal');
-assert.match(app, /src="\/icon-512\.png"/, 'Compact brand positions must use the original Yunus ProPOS app icon');
-assert.equal(fs.existsSync(path.join(root, 'public/silopi-dijital-logo.png')), true, 'Official full logo asset must be present');
-assert.equal(fs.existsSync(path.join(root, 'public/silopi-dijital-mark.png')), false, 'Substituted mark must not be used');
-assert.match(html, /<meta name="mobile-web-app-capable" content="yes"\s*\/>/, 'Standard mobile web app capability meta must exist');
-assert.match(html, /silopi-dijital-logo\.png/, 'Social preview must use the official ProPOS logo');
-assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes"\s*\/>/, 'Apple-specific PWA capability meta must remain for iOS');
-assert.ok(manifest.icons.some((icon) => icon.src === '/icon-512.png'), 'Original app icon must remain in PWA manifest');
-assert.match(serviceWorker, /silopi-veresiye-v11/, 'Service worker cache must be bumped so installed PWAs receive the new customer portal');
-console.log('PASS: Exact Yunus ProPOS logo and app icon reused; substituted portal logo removed; standard and Apple PWA metadata present; service worker cache version bumped.');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const app = read('src/App.tsx');
+const html = read('index.html');
+const serviceWorker = read('public/sw.js');
+const manifest = JSON.parse(read('public/manifest.webmanifest'));
+
+for (const asset of [
+  'public/meyuba-logo-header.webp',
+  'public/meyuba-app-icon-192.webp',
+  'public/meyuba-app-icon-512.webp',
+  'public/meyuba-maskable-icon-512.webp',
+  'public/meyuba-apple-touch-icon.png',
+]) {
+  assert.equal(fs.existsSync(path.join(root, asset)), true, `Official MEYUBA asset missing: ${asset}`);
+}
+assert.ok(app.includes('src="/meyuba-logo-header.webp"'), 'The MEYUBA wordmark must appear in the portal.');
+assert.ok(app.includes('src="/meyuba-app-icon-512.webp"'), 'Compact brand positions must use the MEYUBA app icon.');
+assert.ok(!app.includes('silopi-dijital-logo.png') && !app.includes('src="/icon-512.png"'), 'Old Silopi logo paths must not be used by the UI.');
+assert.ok(html.includes('href="/meyuba-app-icon-192.webp"'), 'Browser tab favicon must use the MEYUBA app icon.');
+assert.ok(html.includes('href="/meyuba-apple-touch-icon.png"'), 'iPhone home-screen icon must use the MEYUBA icon.');
+assert.ok(html.includes('content="/meyuba-logo-header.webp"'), 'Social preview must use the MEYUBA logo.');
+assert.ok(html.includes('<title>MEYUBA Veresiye · Ferhat Büfe</title>'));
+assert.ok(html.includes('content="MEYUBA Veresiye"'));
+assert.ok(html.includes('mobile-web-app-capable'));
+assert.ok(html.includes('apple-mobile-web-app-capable'));
+assert.equal(manifest.name, 'MEYUBA Veresiye');
+assert.equal(manifest.short_name, 'MEYUBA');
+assert.ok(manifest.icons.some((icon) => icon.src === '/meyuba-app-icon-192.webp'));
+assert.ok(manifest.icons.some((icon) => icon.src === '/meyuba-app-icon-512.webp'));
+assert.ok(manifest.icons.some((icon) => icon.src === '/meyuba-maskable-icon-512.webp' && icon.purpose === 'maskable'));
+assert.ok(serviceWorker.includes('meyuba-veresiye-v15'), 'Service worker cache must be bumped for installed PWAs.');
+assert.ok(serviceWorker.includes('meyuba-app-icon-192.webp'));
+assert.ok(serviceWorker.includes('meyuba-logo-header.webp'));
+assert.ok(!serviceWorker.includes('silopi-veresiye-v11') && !serviceWorker.includes("icon: '/icon-192.png'"));
+console.log('PASS: MEYUBA logo, browser icon, iOS/Android PWA icons, notification icon, metadata and cache refresh are connected.');

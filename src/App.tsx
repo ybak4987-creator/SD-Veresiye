@@ -72,7 +72,7 @@ function openAccountStatement(customer: Customer, purchases: Purchase[], periodL
   printWindow.document.open();
   printWindow.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hesap Dökümü - ${escapeHtml(customer.name)}</title><style>
     *{box-sizing:border-box}body{margin:0;padding:34px;color:#172b43;font:14px Arial,sans-serif;background:#fff}.sheet{max-width:850px;margin:0 auto}.brand{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #173d68;padding-bottom:18px}.brand h1{font-size:22px;margin:0 0 5px}.muted{color:#65788d;font-size:12px}.balance{margin:22px 0;padding:18px 20px;border-radius:12px;color:#fff;background:#0a315e}.balance span{display:block;color:#c3dcf5;font-size:12px}.balance strong{display:block;margin-top:8px;font-size:28px}.period{margin:24px 0 14px;font-weight:700;font-size:17px}.purchase{margin:0 0 16px;padding:14px;border:1px solid #dbe4ed;border-radius:10px;break-inside:avoid}.purchase-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.purchase-heading span{display:block;margin-top:4px;color:#718196;font-size:11px}.purchase-heading b{font-size:16px;color:#075da4}table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px 6px;border-top:1px solid #e7edf3;text-align:left}th{color:#718196;font-size:10px}td:last-child,th:last-child{text-align:right}.summary{display:flex;justify-content:space-between;margin-top:22px;padding:16px 0;border-top:2px solid #173d68;font-weight:700}.foot{margin-top:30px;color:#8190a0;font-size:10px;text-align:center}@media print{body{padding:0}.purchase{break-inside:avoid}.sheet{max-width:none}}
-    </style></head><body><main class="sheet"><header class="brand"><div><h1>Silopi Dijital Veresiye</h1><div class="muted">Ferhat Büfe · Müşteri hesap dökümü</div></div><div class="muted">${escapeHtml(new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()))}</div></header><h2>${escapeHtml(customer.name)}</h2><div class="balance"><span>Güncel toplam bakiye</span><strong>${formatMoney(Math.abs(customer.balance))}${customer.balance < -0.009 ? ' alacak' : customer.balance > 0.009 ? ' borç' : ''}</strong></div><div class="period">${escapeHtml(periodLabel)} · ${purchases.length} alışveriş</div>${rows || '<p>Seçili dönemde alışveriş kaydı bulunmuyor.</p>'}<div class="summary"><span>Seçili dönemdeki veresiye tutarı</span><strong>${formatMoney(total)}</strong></div><p class="muted">Gösterilen tutar veresiye olarak kaydedilen kısımdır; karma ödemeli satışlarda nakit/kart kısmı veresiye toplamına eklenmez. Güncel borç bakiyesi ProPOS Cari hesabından alınır. Tahsilat hareketleri bu dökümde gösterilmez.</p><div class="foot">Silopi Dijital · Bu belge bilgilendirme amaçlı hesap dökümüdür.</div></main></body></html>`);
+    </style></head><body><main class="sheet"><header class="brand"><div><h1>MEYUBA Veresiye</h1><div class="muted">Ferhat Büfe · Müşteri hesap dökümü</div></div><div class="muted">${escapeHtml(new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()))}</div></header><h2>${escapeHtml(customer.name)}</h2><div class="balance"><span>Güncel toplam bakiye</span><strong>${formatMoney(Math.abs(customer.balance))}${customer.balance < -0.009 ? ' alacak' : customer.balance > 0.009 ? ' borç' : ''}</strong></div><div class="period">${escapeHtml(periodLabel)} · ${purchases.length} alışveriş</div>${rows || '<p>Seçili dönemde alışveriş kaydı bulunmuyor.</p>'}<div class="summary"><span>Seçili dönemdeki veresiye tutarı</span><strong>${formatMoney(total)}</strong></div><p class="muted">Gösterilen tutar veresiye olarak kaydedilen kısımdır; karma ödemeli satışlarda nakit/kart kısmı veresiye toplamına eklenmez. Güncel borç bakiyesi ProPOS Cari hesabından alınır. Tahsilat hareketleri bu dökümde gösterilmez.</p><div class="foot">MEYUBA · Bu belge bilgilendirme amaçlı hesap dökümüdür.</div></main></body></html>`);
   printWindow.document.close();
   window.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 350);
 }
@@ -102,12 +102,12 @@ function buildProductAppealUrl(customer: Customer, purchase: Purchase, item: Pur
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   if (compact) {
-    return <img src="/icon-512.png" alt="Silopi Dijital" className="brand-mark" />;
+    return <img src="/meyuba-app-icon-512.webp" alt="MEYUBA amblemi" className="brand-mark" />;
   }
 
   return (
     <div className="brand-lockup brand-lockup-official">
-      <img src="/silopi-dijital-logo.png" alt="Silopi Dijital" className="brand-logo-wordmark" />
+      <img src="/meyuba-logo-header.webp" alt="MEYUBA Yazılım ve Teknoloji resmî logosu" className="brand-logo-full" />
       <div className="brand-product-label"><strong>VERESİYE</strong><small>FERHAT BÜFE</small></div>
     </div>
   );
@@ -377,7 +377,7 @@ function PushNotificationPanel({ sessionToken }: { sessionToken: string }) {
           </div>
           <p className="push-menu-explanation">Alışveriş kaydedildiğinde güncel borcunuz; ödeme işlendiğinde ödeme tutarı ve kalan borcunuz bildirilir. Borcunuz kapandığında kalan tutar 0 TL olarak gösterilir.</p>
           {checking && <p className="push-menu-hint" role="status">Bildirim bağlantısı kontrol ediliyor…</p>}
-          {!subscriptionReady && permissionDenied && <p className="push-menu-warning" role="status">Tarayıcıda bildirim izni kapalı. Tarayıcı adres çubuğundaki site izinlerinden SD Veresiye bildirimlerine izin verip tekrar deneyin.</p>}
+          {!subscriptionReady && permissionDenied && <p className="push-menu-warning" role="status">Tarayıcıda bildirim izni kapalı. Tarayıcı adres çubuğundaki site izinlerinden MEYUBA Veresiye bildirimlerine izin verip tekrar deneyin.</p>}
           <div className="push-menu-actions">
             {subscriptionReady ? <>
               <button type="button" className="push-menu-primary" onClick={() => void handleTest()} disabled={busy !== null}><Bell size={15} /> {busy === 'test' ? busyLabel : 'Test bildirimi gönder'}</button>
@@ -499,7 +499,7 @@ function CustomerDashboard({
 
       <div className="customer-note"><div className="note-icon"><ShieldCheck size={21} /></div><div><strong>Hesabınız ProPOS ile senkronize</strong><p>Açık hesap, ProPOS Cari bakiyenizle eşleştirilir. Ödemeler eski alışverişlerden başlayarak mahsup edilir. Bir ürünle ilgili itirazınız varsa ürünün yanındaki WhatsApp düğmesini kullanın.</p></div><ShieldCheck className="note-check" size={25} /></div>
     </main>
-    <footer className="customer-footer"><span>SilopiDijital Veresiye · Ferhat Büfe</span><span><LockKeyhole size={13} /> Güvenli bağlantı</span></footer>
+    <footer className="customer-footer"><span>MEYUBA Veresiye · Ferhat Büfe</span><span><LockKeyhole size={13} /> Güvenli bağlantı</span></footer>
   </div>;
 }
 

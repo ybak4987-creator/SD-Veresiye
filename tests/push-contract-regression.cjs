@@ -18,7 +18,7 @@ for (const handler of ['handleStatus', 'handleTest', 'handleWebhook']) {
 assert.ok(notifications.includes('subscribeToPush') && notifications.includes('sendTestPush'));
 assert.ok(notifications.includes('unsubscribeFromPush'));
 assert.ok(api.includes('handleUnsubscribe') && api.includes("'unsubscribe'"));
-assert.ok(api.includes('Bildirimler aktif edildi. SD Veresiye artık yeni alışveriş ve ödeme hareketlerini size bildirecek.'));
+assert.ok(api.includes('Bildirimler aktif edildi. MEYUBA Veresiye artık yeni alışveriş ve ödeme hareketlerini size bildirecek.'));
 assert.ok(app.includes("import { collectDiagnostics, sendTestPush, subscribeToPush, unsubscribeFromPush, type PushDiagnostic } from '@/notifications';"), 'customer app must import the notification helpers it renders');
 const appShellMatch = serviceWorker.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 assert.ok(appShellMatch, 'service worker app shell must be declared');

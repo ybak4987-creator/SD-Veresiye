@@ -160,8 +160,8 @@ async function handleTest(sessionToken: string, res: Response): Promise<void> {
     sendJson(res, 409, { success: false, message: 'Bu hesap için kayıtlı bildirim cihazı bulunamadı.' }); return;
   }
   const payload = notificationPayload(
-    'SD Veresiye',
-    'Bildirimler aktif edildi. SD Veresiye artık yeni alışveriş ve ödeme hareketlerini size bildirecek.',
+    'MEYUBA Veresiye',
+    'Bildirimler aktif edildi. MEYUBA Veresiye artık yeni alışveriş ve ödeme hareketlerini size bildirecek.',
     `sd-veresiye-test-${Date.now()}`,
   );
   const results = await Promise.all(subscriptions.map(async (subscription) => {
@@ -219,7 +219,7 @@ async function handleWebhook(req: Request, res: Response, body: JsonRecord): Pro
     sendJson(res, 200, { success: true, skipped: 'Abonelik veya müşteri bulunamadı.' }); return;
   }
 
-  const title = String(prepared.data.title || 'SD Veresiye').slice(0, 80);
+  const title = String(prepared.data.title || 'MEYUBA Veresiye').slice(0, 80);
   const message = String(prepared.data.body || 'Hesabınızda yeni bir hareket var. Ayrıntılar için uygulamayı açın.').slice(0, 180);
   const payload = notificationPayload(title, message, `sd-veresiye-${eventId}`);
   const results = await Promise.all(subscriptions.map(async (subscription) => {

@@ -34,7 +34,7 @@ assert.match(allocation, /Math\.min\(creditKurus, remainingKurus\)/, 'each open 
 assert.match(allocation, /Math\.round\(number \* 100\)/, 'allocation must use integer kuruş to avoid floating-point drift');
 assert.doesNotMatch(app, /customer-support-card/, 'generic bottom support card must be removed');
 assert.match(app, /customerRefreshError/, 'refresh errors must be visible to customers');
-assert.match(worker, /silopi-veresiye-v11/, 'service worker cache must be bumped for the updated app shell');
+assert.match(worker, /meyuba-veresiye-v15/, 'service worker cache must be bumped for the updated app shell');
 assert.match(login, /\.from\('customers'\)[\s\S]*?\.select\('id,name,balance,created_at'\)/, 'portal must continue reading ProPOS customer records');
 assert.doesNotMatch(login, /\.from\('customer_payments'\)/, 'customer portal must not expose payment movements');
 assert.equal(packageJson.version, '0.3.2', 'package version must match the notification/account-history fix release');
