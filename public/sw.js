@@ -1,14 +1,15 @@
 // SD Veresiye — service worker
 // Amaç: uygulama kabuğunu önbelleğe alıp açılışı hızlandırmak.
 // Kural: API yanıtları ASLA önbelleğe alınmaz.
-const CACHE_NAME = 'silopi-veresiye-v11';
+const CACHE_NAME = 'meyuba-veresiye-v15';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
-  '/silopi-dijital-logo.png',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
+  '/meyuba-logo-header.webp',
+  '/meyuba-app-icon-192.webp',
+  '/meyuba-app-icon-512.webp',
+  '/meyuba-maskable-icon-512.webp',
+  '/meyuba-apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -23,7 +24,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => (key.startsWith('silopi-veresiye-') || key.startsWith('sd-veresiye-')) && key !== CACHE_NAME).map((key) => caches.delete(key)),
+        keys.filter((key) => (key.startsWith('silopi-veresiye-') || key.startsWith('sd-veresiye-') || key.startsWith('meyuba-veresiye-')) && key !== CACHE_NAME).map((key) => caches.delete(key)),
       ))
       .then(() => self.clients.claim()),
   );
@@ -78,13 +79,13 @@ self.addEventListener('push', (event) => {
   try { payload = event.data ? event.data.json() : {}; }
   catch { payload = { body: event.data ? event.data.text() : '' }; }
 
-  const title = typeof payload.title === 'string' ? payload.title : 'SD Veresiye';
+  const title = typeof payload.title === 'string' ? payload.title : 'MEYUBA Veresiye';
   const body = typeof payload.body === 'string' ? payload.body : 'Hesabınızda yeni bir hareket var.';
-  const tag = typeof payload.tag === 'string' ? payload.tag : 'sd-veresiye-update';
+  const tag = typeof payload.tag === 'string' ? payload.tag : 'meyuba-veresiye-update';
   const target = typeof payload.url === 'string' ? payload.url : '/';
 
   event.waitUntil(self.registration.showNotification(title, {
-    body, tag, icon: '/icon-192.png', badge: '/icon-192.png',
+    body, tag, icon: '/meyuba-app-icon-192.webp', badge: '/meyuba-app-icon-192.webp',
     renotify: false, data: { url: target },
   }));
 });
