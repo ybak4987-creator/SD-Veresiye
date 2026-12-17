@@ -1,4 +1,4 @@
-// SD Veresiye — service worker
+// MEYUBA Veresiye — service worker
 // Amaç: uygulama kabuğunu önbelleğe alıp açılışı hızlandırmak.
 // Kural: API yanıtları ASLA önbelleğe alınmaz.
 const CACHE_NAME = 'meyuba-veresiye-v15';
