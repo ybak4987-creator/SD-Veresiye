@@ -349,3 +349,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid #33a5ff; outline-
   .header-logout { gap:4px; padding:7px; font-size:9px; }
   .push-menu-popover { right:-44px; }
 }
+
+
+/* MEYUBA veresiye account note contrast hotfix 2026-12-23 */
+.customer-page .customer-note {
+  background: linear-gradient(112deg, #08264f 0%, #061a38 58%, #101d49 100%) !important;
+  border-color: rgba(24, 153, 205, .58) !important;
+  color: #e2f0ff !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(170, 220, 255, .06) !important;
+}
+.customer-page .customer-note strong { color: #f2f8ff !important; }
+.customer-page .customer-note p { color: #b5cbe4 !important; }
+.customer-page .customer-note .note-icon {
+  border-color: rgba(35, 188, 224, .58) !important;
+  color: #49d6e8 !important;
+  background: rgba(7, 61, 99, .5) !important;
+}
+.customer-page .customer-note .note-check { color: #41c7e6 !important; }
